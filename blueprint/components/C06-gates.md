@@ -11,7 +11,7 @@ Python standard library and itself, so it can be frozen on its own.
 
 ## Owns
 
-- Paths: `melam/guard/`, tests in `tests/guard/`; Stage 2 also `.github/workflows/arch-verify.yml` and `.github/rulesets/main.json`.
+- Paths: `melam/guard/`, tests in `tests/guard/`; Stage 2 also `.github/workflows/ci.yml` and `.github/rulesets/main.json`.
 - Provides K8. Reads K1 (gate kinds) and K3 states only as plain data passed in. Serves K6 `arch status|lock|verify` (Stage 1, as `python -m melam.guard`) and `acr new` (Stage 2).
 
 ## Interface
@@ -39,7 +39,7 @@ Stage 2 additions: `acr.new_acr(root: str, slug: str, kind: str = "minor") -> st
 6. **Pre-commit.** Refuse a commit on `main`. With an effective lock, refuse staged frozen paths unless the branch is `acr/ACR-nnn-*` and that ACR doc is staged or tracked. If the lock is staged, every listed file's staged bytes must hash as listed, and the version must be a strict bump of the effective one. One plain line per refusal on stderr, exit 1.
 7. **`verify` (CI).** Base = `--base`, else `origin/main`, else `main`; branch = `--branch`, else `$GITHUB_HEAD_REF`, else HEAD. No effective lock (Inception): the tree's lock must match its files (same file set and hashes). Frozen paths unchanged: the tree's lock must still match. Frozen paths changed: the branch is an ACR branch, its doc exists, the lock changed and matches, the version is a bump (minor = same major, higher minor; major = higher major) whose kind equals the doc's `Kind` row. One line per problem, exit 1.
 8. **`status`** prints the baseline version and file count, whether the tree matches, and the approval record: the last commit on the effective ref that touched the lock (sha, author, date, `#PR` from the subject).
-9. **Stage 2.** `.github/workflows/arch-verify.yml` (job `arch-verify`, `pull_request` to `main`, `contents: read`, checkout `fetch-depth: 0`, pinned action SHAs, Python 3.11, `python -m melam.guard verify --base origin/main`). `.github/rulesets/main.json` (no direct push or force push, require a PR, required checks `lint`, `types`, `tests`, `gitleaks`, `arch-verify`), applied with `gh api`. `melam acr new <slug>`: slug `[a-z0-9-]{1,40}`; next number = highest `ACR-nnn` among docs and local or remote `acr/` branches, plus one; create `acr/ACR-nnn-<slug>` from `origin/main`; write the K8 doc template with Version `ARCH-x.y -> ARCH-x.(y+1)`; leave the lock for `melam arch lock`. Inbox order: open ACRs (red), gates `ready` for Roshan, PRs in suggested merge order, `needs-input` questions. A gate is `ready` when all its `needs` are done and it is not `passed`; Roshan's "go" is recorded as `gate_passed` by the coordinator (`melam event`).
+9. **Stage 2.** `.github/workflows/ci.yml` (job `arch-verify`, `pull_request` to `main`, `contents: read`, checkout `fetch-depth: 0`, pinned action SHAs, Python 3.11, `python -m melam.guard verify --base origin/main`). `.github/rulesets/main.json` (no direct push or force push, require a PR, required checks `lint`, `types`, `tests`, `gitleaks`, `arch-verify`), applied with `gh api`. `melam acr new <slug>`: slug `[a-z0-9-]{1,40}`; next number = highest `ACR-nnn` among docs and local or remote `acr/` branches, plus one; create `acr/ACR-nnn-<slug>` from `origin/main`; write the K8 doc template with Version `ARCH-x.y -> ARCH-x.(y+1)`; leave the lock for `melam arch lock`. Inbox order: open ACRs (red), gates `ready` for Roshan, PRs in suggested merge order, `needs-input` questions. A gate is `ready` when all its `needs` are done and it is not `passed`; Roshan's "go" is recorded as `gate_passed` by the coordinator (`melam event`).
 
 ## Errors and fail modes
 
@@ -71,5 +71,5 @@ Stage 2 additions: `acr.new_acr(root: str, slug: str, kind: str = "minor") -> st
 
 - Resolved before the freeze: WP-11's code goes in the free package `melam/acr/`, never in `melam/guard/`. The CI workflow joins `BASELINE.lock` through ACR-002 (ARCH-1.2; ACR-001 fixed `guard status`).
 - K8 requires the hook to answer within 2 s, but `gitio.TIMEOUT` is 5 s per git call with no overall deadline.
-- The workflow and ruleset files are not in the lock, so a lane could weaken `arch-verify`. Add them by ACR?
+- Settled by ACR-002: `ci.yml` is in the lock, so a lane cannot weaken `arch-verify`. The ruleset file is not, because GitHub, not git, enforces it.
 - Claude pushes with Roshan's own `gh` login, so the ruleset cannot tell them apart. The hook and `arch-verify` are the real wall.

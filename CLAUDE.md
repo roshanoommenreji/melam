@@ -22,17 +22,17 @@ uv run pytest tests/guard/test_hook.py::test_name -q      # one test
 uv run ruff check .                                       # lint (line length 100)
 uv run mypy --strict melam                                # types; must stay clean
 
-uv run python scripts/dev/scratch_check.py                # validate work.toml, print the plan
-uv run python scripts/dev/scratch_check.py --write        # regenerate ROADMAP.md + .melam/graph.json
-uv run python scripts/dev/scratch_check.py --check        # fail if ROADMAP.md is stale
+uv run melam check                                        # validate work.toml, melam.toml, the lock
+uv run melam plan                                         # waves, critical path, ready set (K2)
+uv run melam plan --write                                 # regenerate ROADMAP.md
+uv run melam sync                                         # mirrors; dry run = GETs only (--apply writes)
 
-uv run python -m melam.guard status|lock|verify|pre-commit|hook   # frozen baseline (K8)
-uv run python -m melam.mirrors.push [--apply]             # Jira/Confluence mirror; dry run = GETs only
+uv run melam arch status|lock|verify                      # frozen baseline (K8)
 bash scripts/dev/install-hooks.sh                         # pre-commit: gitleaks + baseline rules
 gitleaks dir .                                            # scan the working tree
 ```
 
-In Stage 2, `melam <command>` (contract K6) replaces the `python -m` and scratch forms.
+`melam <command>` is contract K6; `python -m melam.guard ...` is the same guard that `melam arch` calls.
 
 ## The big picture
 

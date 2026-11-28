@@ -66,7 +66,7 @@ Modules under `melam/mirrors/`:
 ## Errors and fail modes
 
 - Exit 0: no changes, or dry run (it lists pending changes).
-- Exit 1: Atlassian refused a write (4xx or 5xx, with the first error message, 200 characters at most), the link direction check failed, a title clash, or a missing project or space without its flag. A rerun is safe because the map is saved after each write.
+- Exit 1: Atlassian refused a write (4xx or 5xx, with the first error message, 200 characters at most), the link direction check failed, or a title clash. A missing project or space without its flag is not an error: it is reported, that half is skipped, and the exit is 0 (K6). A rerun is safe because the map is saved after each write.
 - Exit 2: a missing `.env` key, no answer, a redirect, or HTTP 401 or 403 ("credentials rejected; check .env").
 - No traceback is ever printed for these.
 

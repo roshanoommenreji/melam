@@ -1,0 +1,77 @@
+"""Load `melam.toml` (contract K5): keys only, strict, no addresses."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from .model import BlueprintError, Settings
+from .toml import read_toml
+from .work import PROJECT_KEY
+
+_ENUMS: dict[str, tuple[str, ...]] = {
+    "project.mode": ("start", "adopt"),
+    "ceremony.tier": ("lean", "course"),
+    "lanes.default_model": ("haiku", "sonnet", "opus", "fable"),
+    "lanes.executor": ("native", "projects", "scion"),
+    "merge.mode": ("stream", "batch"),
+}
+_KEYS: dict[str, tuple[str, ...]] = {
+    "project": ("name", "key", "mode"),
+    "ceremony": ("tier",),
+    "lanes": ("max", "default_model", "executor"),
+    "merge": ("mode",),
+    "mirrors": ("jira_project", "confluence_space", "artifact_url_file"),
+}
+_ADDRESS_MARKS = ("://", "@", ".atlassian")
+
+
+def _err(message: str) -> BlueprintError:
+    return BlueprintError(f"melam.toml: {message}")
+
+
+def load_settings(path: Path) -> Settings:
+    data = read_toml(path)
+    for table in sorted(set(data) - set(_KEYS)):
+        raise _err(f"unknown table [{table}]")
+    values: dict[str, Any] = {}
+    for table, keys in _KEYS.items():
+        body = data.get(table, {})
+        if not isinstance(body, dict):
+            raise _err(f"[{table}] must be a table")
+        if table == "merge" and "auto" in body:
+            raise _err("merge.auto does not exist; nothing merges automatically")
+        for key in sorted(set(body) - set(keys)):
+            raise _err(f"unknown key '{table}.{key}'")
+        for key, value in body.items():
+            dotted = f"{table}.{key}"
+            if isinstance(value, str) and any(m in value for m in _ADDRESS_MARKS):
+                raise _err(f"'{dotted}' looks like an address; addresses belong in .env")
+            allowed = _ENUMS.get(dotted)
+            if allowed is not None and value not in allowed:
+                raise _err(f"'{dotted}' must be one of {', '.join(allowed)}")
+            values[dotted] = value
+    name, key = values.get("project.name"), values.get("project.key")
+    if not isinstance(name, str) or not name:
+        raise _err("'project.name' is required")
+    if not isinstance(key, str) or not PROJECT_KEY.match(key):
+        raise _err(f"'project.key' is required and must match {PROJECT_KEY.pattern}")
+    lanes_max = values.get("lanes.max", 4)
+    if isinstance(lanes_max, bool) or not isinstance(lanes_max, int) or not 1 <= lanes_max <= 8:
+        raise _err("'lanes.max' must be a whole number from 1 to 8")
+    for dotted in ("mirrors.jira_project", "mirrors.confluence_space", "mirrors.artifact_url_file"):
+        if dotted in values and not isinstance(values[dotted], str):
+            raise _err(f"'{dotted}' must be a string")
+    return Settings(
+        name=name,
+        key=key,
+        mode=values.get("project.mode", "start"),
+        tier=values.get("ceremony.tier", "lean"),
+        lanes_max=lanes_max,
+        default_model=values.get("lanes.default_model", "sonnet"),
+        executor=values.get("lanes.executor", "native"),
+        merge_mode=values.get("merge.mode", "stream"),
+        jira_project=values.get("mirrors.jira_project", ""),
+        confluence_space=values.get("mirrors.confluence_space", ""),
+        artifact_url_file=values.get("mirrors.artifact_url_file", ""),
+    )

@@ -1,0 +1,534 @@
+# Melam's architecture, as data. Frozen: blueprint/BASELINE.lock lists it (version and approval:
+# `python -m melam.guard status`).
+#
+# The machine-readable twin of system.md, platform.md and devops.md. The schema is contract K1
+# (generalised from the reference project's docs/architecture/architecture.toml: `architecture.*` became
+# `system.*`, and `azure.*` / `infra.*` became `platform.*`). Renderers (C03) draw it; the
+# knowledge graph (C11) reads it. Nothing here records status: state comes from events (K3).
+#
+# FROZEN once the Inception PR merges: change it only through an ACR.
+# No real hostnames, IDs or tokens: write $JIRA_SITE_URL, never its value.
+#
+# Node kinds:  actor | component | store | guard | external | executor
+# Edge kinds:  data (solid) | control (dashed) | write (changes something outside Melam)
+# col/row place a node on its view's grid (fractions allowed); both are optional.
+
+[meta]
+project = "melam"
+baseline = "ARCH-1.0"
+
+# ═══ SYSTEM: what Melam is made of, and what talks to what ═════════════════════════════════════
+
+[[system.node]]
+id = "roshan"
+label = "Roshan"
+sub = "owner, sole merger"
+kind = "actor"
+col = 0
+row = 1
+definition = "Approves the baseline, every PR and every ACR by merging. Reads the control tower and merge cards; clears the decision inbox in one sitting."
+
+[[system.node]]
+id = "coordinator"
+label = "Coordinator session"
+sub = "Claude Code (main)"
+kind = "executor"
+col = 1
+row = 0
+definition = "The session that runs `melam plan`, starts lanes for ready work packages, writes merge cards and runs the end-of-wave sync. It never merges."
+
+[[system.node]]
+id = "lanes"
+label = "Lanes"
+sub = "background sessions / subagents"
+kind = "executor"
+col = 1
+row = 2
+definition = "One per ready work package, each on its own wp/* branch and worktree, working from a generated brief and reporting one line when it opens its PR."
+
+[[system.node]]
+id = "c01-blueprint"
+label = "blueprint"
+sub = "C01"
+kind = "component"
+col = 2
+row = 0
+owns = ["melam/blueprint/"]
+provides = ["K1", "K5"]
+definition = "Loads and validates blueprint/work.toml and blueprint/architecture/architecture.toml."
+
+[[system.node]]
+id = "c02-plan"
+label = "plan"
+sub = "C02"
+kind = "component"
+col = 3
+row = 0
+owns = ["melam/plan/"]
+provides = ["K2"]
+uses = ["K1"]
+definition = "Computes waves (Kahn layers), the critical path, width, owns conflicts and an ETA; writes ROADMAP.md."
+
+[[system.node]]
+id = "c03-render"
+label = "render"
+sub = "C03"
+kind = "component"
+col = 4
+row = 0
+owns = ["melam/render/"]
+uses = ["K1", "K2", "K7"]
+definition = "Draws Markdown, Mermaid and SVG views of the plan, the architecture and the graph."
+
+[[system.node]]
+id = "c04-events"
+label = "events"
+sub = "C04"
+kind = "component"
+col = 2
+row = 1
+owns = ["melam/events/"]
+provides = ["K3"]
+definition = "Appends work-package events to .melam/events.jsonl and folds them into current state."
+
+[[system.node]]
+id = "c05-lanes"
+label = "lanes"
+sub = "C05"
+kind = "component"
+col = 3
+row = 1
+owns = ["melam/lanes/"]
+provides = ["K4"]
+uses = ["K1", "K2", "K3"]
+definition = "Writes lane briefs, parses report lines, builds merge cards and the merge order, and adapts to executors (native Claude Code first)."
+
+[[system.node]]
+id = "c06-gates"
+label = "gates"
+sub = "C06"
+kind = "guard"
+col = 4
+row = 1
+owns = ["melam/guard/", "melam/acr/"]
+provides = ["K8"]
+definition = "Gate nodes, the decision inbox, the ACR helper, BASELINE.lock, the PreToolUse baseline and merge guard, the pre-commit rules and arch-verify."
+
+[[system.node]]
+id = "c07-mirrors"
+label = "mirrors"
+sub = "C07"
+kind = "component"
+col = 2
+row = 2
+owns = ["melam/mirrors/"]
+uses = ["K1", "K3", "K5"]
+definition = "Syncs Jira, Confluence, ROADMAP and the control tower from the repo; idempotent; dry run sends GETs only."
+
+[[system.node]]
+id = "c08-brief"
+label = "brief"
+sub = "C08"
+kind = "component"
+col = 3
+row = 2
+owns = ["melam/brief/"]
+uses = ["K1", "K2", "K3", "K5"]
+definition = "Writes the resume brief (at most 30 lines) at session start: done, running, waiting on Roshan, next."
+
+[[system.node]]
+id = "c09-retro"
+label = "retro"
+sub = "C09"
+kind = "component"
+col = 4
+row = 2
+owns = ["melam/retro/"]
+uses = ["K3"]
+definition = "Measures the pilot targets from events, git and GitHub and writes the retrospective."
+
+[[system.node]]
+id = "c10-surface"
+label = "surface"
+sub = "C10"
+kind = "component"
+col = 2
+row = 3
+owns = ["melam/cli.py", "melam/__init__.py", "melam/__main__.py", "plugin/"]
+provides = ["K6"]
+definition = "The `melam` CLI and, in Stage 3, the plugin's skills, commands and hooks."
+
+[[system.node]]
+id = "c11-graph"
+label = "graph"
+sub = "C11"
+kind = "component"
+col = 3
+row = 3
+owns = ["melam/graph/"]
+provides = ["K7"]
+definition = "Builds .melam/graph.json (plan, code, decisions, delivery, runtime layers) and answers impact, ready, conflicts, coverage, why and drift."
+
+[[system.node]]
+id = "c12-adopt"
+label = "adopt"
+sub = "C12"
+kind = "component"
+col = 4
+row = 3
+owns = ["melam/adopt/"]
+uses = ["K1", "K7"]
+definition = "Discovers an existing project's as-is architecture (read-only) and writes a drift report for G-truth."
+
+[[system.node]]
+id = "blueprint-files"
+label = "blueprint/"
+sub = "architecture, contracts, LLD, work.toml, ACRs"
+kind = "store"
+col = 1.5
+row = 4
+definition = "The one authored source. Architecture and contracts are frozen by BASELINE.lock once it is on main."
+
+[[system.node]]
+id = "melam-state"
+label = ".melam/"
+sub = "events, graph, brief, jira-map"
+kind = "store"
+col = 3
+row = 4
+definition = "Local, gitignored state and generated files."
+
+[[system.node]]
+id = "github"
+label = "GitHub"
+sub = "PRs, CI, ruleset"
+kind = "external"
+col = 5
+row = 0
+access = "gh keyring login; Claude may push wp/* and acr/* and open PRs, never merge"
+definition = "Where every change lands as one PR, CI runs arch-verify, and Roshan merges."
+
+[[system.node]]
+id = "jira"
+label = "Jira"
+sub = "$JIRA_SITE_URL"
+kind = "external"
+col = 5
+row = 1
+access = "API token in .env"
+definition = "Mirror: an epic per stage, a story per work package labelled with its wave, links from needs."
+
+[[system.node]]
+id = "confluence"
+label = "Confluence"
+sub = "space MELAM"
+kind = "external"
+col = 5
+row = 2
+access = "API token in .env"
+definition = "Mirror: method, retro, architecture baseline, contracts, LLD."
+
+[[system.node]]
+id = "control-tower"
+label = "Control tower"
+sub = "private artifact"
+kind = "external"
+col = 5
+row = 3
+access = "Claude account"
+definition = "Phone-readable view: stages, waves and critical path, Architecture tab, ACR and merge inbox, the graph."
+
+[[system.edge]]
+from = "roshan"
+to = "github"
+label = "merges (the only approval)"
+kind = "control"
+
+[[system.edge]]
+from = "roshan"
+to = "control-tower"
+label = "reads, decides"
+kind = "control"
+
+[[system.edge]]
+from = "coordinator"
+to = "c02-plan"
+label = "melam plan"
+kind = "control"
+
+[[system.edge]]
+from = "coordinator"
+to = "lanes"
+label = "starts one per ready WP"
+kind = "control"
+
+[[system.edge]]
+from = "c01-blueprint"
+to = "blueprint-files"
+label = "reads"
+kind = "data"
+
+[[system.edge]]
+from = "c02-plan"
+to = "c01-blueprint"
+label = "K1"
+kind = "data"
+
+[[system.edge]]
+from = "c03-render"
+to = "c02-plan"
+label = "K2"
+kind = "data"
+
+[[system.edge]]
+from = "c05-lanes"
+to = "c02-plan"
+label = "ready WPs"
+kind = "data"
+
+[[system.edge]]
+from = "c05-lanes"
+to = "lanes"
+label = "briefs (K4)"
+kind = "data"
+
+[[system.edge]]
+from = "lanes"
+to = "github"
+label = "one PR per WP"
+kind = "write"
+
+[[system.edge]]
+from = "lanes"
+to = "c04-events"
+label = "melam event"
+kind = "data"
+
+[[system.edge]]
+from = "c04-events"
+to = "melam-state"
+label = "events.jsonl"
+kind = "data"
+
+[[system.edge]]
+from = "c06-gates"
+to = "lanes"
+label = "blocks frozen edits and merges"
+kind = "control"
+
+[[system.edge]]
+from = "c06-gates"
+to = "coordinator"
+label = "blocks merges"
+kind = "control"
+
+[[system.edge]]
+from = "github"
+to = "c06-gates"
+label = "arch-verify on every PR"
+kind = "control"
+
+[[system.edge]]
+from = "c07-mirrors"
+to = "jira"
+label = "sync at wave end"
+kind = "write"
+
+[[system.edge]]
+from = "c07-mirrors"
+to = "confluence"
+label = "sync at wave end"
+kind = "write"
+
+[[system.edge]]
+from = "c07-mirrors"
+to = "control-tower"
+label = "publish"
+kind = "write"
+
+[[system.edge]]
+from = "c08-brief"
+to = "c04-events"
+label = "state"
+kind = "data"
+
+[[system.edge]]
+from = "c09-retro"
+to = "c04-events"
+label = "metrics"
+kind = "data"
+
+[[system.edge]]
+from = "c11-graph"
+to = "blueprint-files"
+label = "authored layer"
+kind = "data"
+
+[[system.edge]]
+from = "c11-graph"
+to = "melam-state"
+label = "graph.json"
+kind = "data"
+
+[[system.edge]]
+from = "c12-adopt"
+to = "c11-graph"
+label = "derived layers"
+kind = "data"
+
+# ═══ PLATFORM: where it runs and what it reaches ═══════════════════════════════════════════════
+
+[[platform.node]]
+id = "laptop"
+label = "Windows 11 laptop"
+sub = "Claude Code 2.1.327, Python 3.11, uv, git, gh, gitleaks"
+kind = "store"
+col = 0
+row = 0
+definition = "The only machine. No servers, no containers, infra cost $0."
+
+[[platform.node]]
+id = "native-executor"
+label = "Native Claude Code"
+sub = "claude --bg -n, subagents, Agent View, SendMessage"
+kind = "executor"
+col = 1
+row = 0
+definition = "Default executor. Full local skills, hooks and plugins; stops when the laptop sleeps."
+
+[[platform.node]]
+id = "projects-executor"
+label = "Claude Code Projects"
+sub = "optional, cloud"
+kind = "executor"
+col = 1
+row = 1
+definition = "Cloud coordinator and threads; ignores local hooks, so the freeze also lives in CI."
+
+[[platform.node]]
+id = "scion-executor"
+label = "Scion"
+sub = "optional spike, Linux host only"
+kind = "executor"
+col = 1
+row = 2
+definition = "Google's alpha orchestrator; cannot run agents on Windows."
+
+[[platform.node]]
+id = "gh-platform"
+label = "GitHub"
+sub = "repo, Actions, ruleset"
+kind = "external"
+col = 2
+row = 0
+access = "gh keyring login"
+definition = "Source of truth for code and approvals (merges)."
+
+[[platform.node]]
+id = "atlassian"
+label = "Atlassian Cloud"
+sub = "Jira REST v3 + Agile 1.0, Confluence REST v2"
+kind = "external"
+col = 2
+row = 1
+access = "JIRA_SITE_URL, JIRA_EMAIL, JIRA_API_TOKEN in .env (gitignored)"
+definition = "The planning site shared with Kaval and the reference project; its address is never committed."
+
+[[platform.node]]
+id = "claude-ai"
+label = "claude.ai"
+sub = "Artifacts"
+kind = "external"
+col = 2
+row = 2
+access = "Claude account"
+definition = "Hosts the private control-tower artifact."
+
+[[platform.node]]
+id = "vault"
+label = "Obsidian vault"
+sub = "Desktop\\Claude\\vault"
+kind = "store"
+col = 0
+row = 1
+definition = "Project pointer note, daily log, decisions; local Markdown."
+
+[[platform.edge]]
+from = "laptop"
+to = "native-executor"
+label = "runs"
+kind = "control"
+
+[[platform.edge]]
+from = "native-executor"
+to = "gh-platform"
+label = "HTTPS: push wp/*, acr/*; open PRs"
+kind = "write"
+
+[[platform.edge]]
+from = "laptop"
+to = "atlassian"
+label = "HTTPS: mirror sync (30 s limit, no redirects)"
+kind = "write"
+
+[[platform.edge]]
+from = "laptop"
+to = "claude-ai"
+label = "publish control tower"
+kind = "write"
+
+[[platform.edge]]
+from = "projects-executor"
+to = "gh-platform"
+label = "cloud threads open PRs"
+kind = "write"
+
+[[platform.edge]]
+from = "laptop"
+to = "vault"
+label = "wrap-up notes"
+kind = "data"
+
+# ═══ DEVOPS: how a change reaches main ════════════════════════════════════════════════════════
+
+[[devops.flow]]
+id = "lane-to-main"
+title = "From a lane to main"
+trigger = "A lane finishes a work package on wp/<WP-id>-<slug>."
+outcome = "The change is on main, merged by Roshan, with its proof in the PR; mirrors catch up at wave end."
+lanes = [["lane", "Lane"], ["github", "GitHub CI"], ["melam", "Melam"], ["roshan", "Roshan"]]
+steps = [
+  { from = "lane", to = "github", kind = "call", label = "push + PR", note = "One PR per work package; the acceptance criteria and their evidence are in the PR body." },
+  { from = "github", to = "github", kind = "self", label = "checks", note = "Lint, types, tests, gitleaks (full history) and arch-verify must pass." },
+  { from = "melam", to = "github", kind = "write", label = "merge card", note = "AC to evidence, files against owns, risk, graph impact, conflicts, suggested merge order." },
+  { from = "roshan", to = "github", kind = "call", label = "merge", note = "As each PR arrives, or in one sitting from the inbox. Never automatic." },
+  { from = "melam", to = "github", kind = "call", label = "rebase the rest", note = "Other open lane PRs are rebased on the new main." },
+]
+
+[[devops.flow]]
+id = "acr"
+title = "Changing the frozen architecture"
+trigger = "The guard blocks an edit to a file listed in BASELINE.lock on main."
+outcome = "A new baseline version is in force, approved by Roshan's merge, tagged and republished."
+lanes = [["lane", "Lane"], ["guard", "Guard"], ["github", "GitHub CI"], ["roshan", "Roshan"], ["melam", "Melam"]]
+steps = [
+  { from = "lane", to = "guard", kind = "call", label = "edit frozen file", note = "Denied outside acr/*; the message explains how to file an ACR." },
+  { from = "lane", to = "github", kind = "call", label = "acr/ACR-NNN PR", note = "ACR doc (why, change, alternatives, impact, rollback) + the change + new lock with the version bumped." },
+  { from = "github", to = "github", kind = "self", label = "arch-verify", note = "The lock matches its files, the version is bumped, and an ACR doc exists." },
+  { from = "roshan", to = "github", kind = "call", label = "merge = approve", note = "Closing the PR rejects the change." },
+  { from = "melam", to = "melam", kind = "self", label = "tag, republish, rebase", note = "Tag arch-vX.Y; republish Confluence and the control tower; paused lanes rebase and resume." },
+]
+
+[[devops.environment]]
+id = "local"
+name = "local"
+where = "The checkout on the laptop"
+runs = "uv run melam ..."
+gets = "Any branch"
+
+[[devops.environment]]
+id = "plugin"
+name = "installed plugin"
+where = "skill market (Stage 3)"
+runs = "Melam as a Claude Code plugin"
+gets = "Tagged releases only"

@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Install Melam's Git hooks. Run once after cloning: bash scripts/dev/install-hooks.sh
+#
+#   pre-commit  1. gitleaks + account-ID check on what is staged (copied from the reference project)
+#               2. the baseline rules from contract K8 (`python -m melam.guard pre-commit`):
+#                  no commit on main, no locked-path change outside an acr/* branch, and a lock
+#                  that matches its files. Skipped until melam/guard exists.
+#
+# Hooks go where git looks for them: `git rev-parse --git-path hooks` honours worktrees and
+# core.hooksPath. A hook this script did not write is kept as <name>.bak, never overwritten.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 \
+  || { echo "not a git repository - run 'git init' first"; exit 1; }
+HOOKS="$(cd "$ROOT" && git rev-parse --path-format=absolute --git-path hooks)"
+mkdir -p "$HOOKS"
+MARK="# melam-managed hook"
+
+install_hook() {  # $1 = hook path; the hook's text arrives on stdin
+  if [[ -f "$1" ]] && ! grep -qF "$MARK" "$1"; then
+    mv "$1" "$1.bak"
+    echo "kept the previous hook as $1.bak"
+  fi
+  cat > "$1"
+  chmod +x "$1"
+  echo "installed: $1"
+}
+
+install_hook "$HOOKS/pre-commit" <<'EOF'
+#!/usr/bin/env bash
+# melam-managed hook
+# Melam pre-commit: block secrets and real addresses before they enter history, then apply the
+# frozen-baseline rules (contract K8).
+
+set -euo pipefail
+
+if command -v gitleaks >/dev/null 2>&1; then
+  # `git --staged` is the working scan in gitleaks v8.20+; the old `protect` is a silent no-op.
+  if ! gitleaks git --staged --redact --config .gitleaks.toml --no-banner; then
+    echo ""
+    echo "  Commit blocked: a possible secret or real address is staged."
+    echo "  A genuine false positive goes in .gitleaks.toml's allowlist with a comment saying why."
+    echo "  Do not use --no-verify."
+    echo ""
+    exit 1
+  fi
+else
+  echo "  WARNING: gitleaks not installed - commit NOT scanned."
+fi
+
+# Belt and braces: a real 12-digit account ID that slipped past the rules. The boundaries
+# exclude hex letters, so a digit run inside a sha256 (uv.lock) doesn't count.
+if git diff --cached --no-color --no-ext-diff -U0 | sed 's/000000000000//g' \
+     | grep -E '^\+(.*[^0-9a-fA-F])?[0-9]{12}([^0-9a-fA-F]|$)' >/dev/null 2>&1; then
+  echo ""
+  echo "  A 12-digit number is being committed. If that is an AWS account ID,"
+  echo "  replace it with a variable or the 000000000000 placeholder."
+  echo ""
+  exit 1
+fi
+
+# Frozen-baseline rules (K8). The first interpreter that actually runs: on Windows `python3` can
+# be a Store stub that fails.
+if [[ -f melam/guard/__main__.py ]]; then
+  PY=""
+  for cand in python3 python "py -3"; do
+    # shellcheck disable=SC2086  # "py -3" is a command and its argument
+    if $cand -c 'import sys' >/dev/null 2>&1; then PY="$cand"; break; fi
+  done
+  if [[ -z "$PY" ]]; then
+    echo "  WARNING: no working python found - baseline rules NOT checked (CI still checks)."
+    exit 0
+  fi
+  # shellcheck disable=SC2086
+  $PY -m melam.guard pre-commit
+fi
+EOF

@@ -1,0 +1,18 @@
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-01", "event": "done", "by": "coordinator", "ref": "", "note": "method + architecture trio written"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-02", "event": "done", "by": "coordinator", "ref": "", "note": "contracts K1-K8 written"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-00", "event": "started", "by": "lane:l1", "ref": "", "note": "resumed after the 5-hour usage limit"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-03", "event": "started", "by": "lane:l2", "ref": "", "note": "resumed after the 5-hour usage limit"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-04", "event": "started", "by": "lane:l3", "ref": "", "note": "resumed after the 5-hour usage limit"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-05", "event": "started", "by": "lane:l4", "ref": "", "note": "resumed after the 5-hour usage limit"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-09", "event": "started", "by": "lane:l5", "ref": "", "note": "resumed after the 5-hour usage limit"}
+{"ts": "2026-11-23T19:54:48+05:30", "id": "WP-06", "event": "started", "by": "coordinator", "ref": "", "note": "work.toml, melam.toml, scratch check"}
+{"ts": "2026-11-23T19:59:10+05:30", "id": "WP-04", "event": "done", "by": "lane:l3", "ref": "", "note": "C07-C12 LLDs, 13 inconsistencies reported and fixed pre-freeze"}
+{"ts": "2026-11-23T20:04:14+05:30", "id": "WP-00", "event": "done", "by": "lane:l1", "ref": "", "note": "retro + 10 read-only scripts; transcripts 253 h incl. a 755-compaction session"}
+{"ts": "2026-11-23T20:04:14+05:30", "id": "WP-03", "event": "done", "by": "lane:l2", "ref": "", "note": "C01-C06 LLDs; 17 findings fixed pre-freeze"}
+{"ts": "2026-11-23T20:07:17+05:30", "id": "WP-05", "event": "done", "by": "lane:l4", "ref": "", "note": "mirror seed: 28 tests; self-correcting link direction"}
+{"ts": "2026-11-23T20:11:02+05:30", "id": "WP-09", "event": "done", "by": "lane:l5", "ref": "", "note": "guard v0: 67 tests, hook ~0.6 s, ARCH-1.0 lock (20 files)"}
+{"ts": "2026-11-23T20:11:02+05:30", "id": "WP-06", "event": "done", "by": "coordinator", "ref": "", "note": "work.toml, melam.toml, ROADMAP, CLAUDE.md, README, scratch check, graph"}
+{"ts": "2026-11-23T20:18:17+05:30", "id": "WP-08", "event": "done", "by": "coordinator", "ref": "", "note": "control tower v0 published (private artifact)"}
+{"ts": "2026-11-23T20:27:09+05:30", "id": "G1", "event": "gate_passed", "by": "roshan", "ref": "#1", "note": "ARCH-1.0 in force; tag arch-v1.0 on ae52ac4"}
+{"ts": "2026-11-28T12:51:00+05:30", "id": "ACR-001", "event": "acr_opened", "by": "coordinator", "ref": "#2", "note": "guard status credits the merge; version-free banners; K1 rule 5 wording; ARCH-1.1"}
+{"ts": "2026-11-28T13:00:00+05:30", "id": "ACR-001", "event": "acr_merged", "by": "roshan", "ref": "#2", "note": "ARCH-1.1 in force; tag arch-v1.1 on ede8297"}

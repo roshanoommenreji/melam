@@ -1,0 +1,22 @@
+# Melam project settings (contract K5). Keys only: addresses, emails and tokens live in .env.
+
+[project]
+name = "Melam"
+key = "MELAM"
+mode = "start"
+
+[ceremony]
+tier = "lean"
+
+[lanes]
+max = 4
+default_model = "sonnet"
+executor = "native"
+
+[merge]
+mode = "stream"   # Roshan merges every PR, as it arrives (stream) or in one sitting (batch)
+
+[mirrors]
+jira_project = "MELAM"
+confluence_space = "MELAM"
+artifact_url_file = ".melam/control-tower.url"

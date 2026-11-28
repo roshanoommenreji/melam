@@ -1,0 +1,330 @@
+# Melam's work packages and gates (contract K1). The source for waves, ROADMAP.md, Jira and the
+# graph. Status is never stored here: it comes from .melam/events.jsonl (K3).
+#
+# Free tier, but scope froze at G1: a new idea goes to the vault inbox, not here, until G2.
+# Stage 3 items are candidates picked at G2 (see ROADMAP.md); they get WPs only once picked.
+
+[project]
+key = "MELAM"
+name = "Melam"
+
+# ═══ Stage 1: Inception ═══════════════════════════════════════════════════════════════════════
+
+[[wp]]
+id = "WP-00"
+title = "Kaval retrospective, every number reproducible"
+stage = 1
+needs = []
+owns = ["docs/retro/"]
+size = "M"
+risk = "low"
+lane = "subagent"
+ac = [
+  "Every number names the read-only script in docs/retro/commands/ that produced it",
+  "No hostnames, emails, URLs or raw commit messages",
+  "Nine 'do differently' items and the seven pilot targets",
+]
+
+[[wp]]
+id = "WP-01"
+title = "Method and architecture trio (project, platform, DevOps)"
+stage = 1
+needs = []
+owns = ["docs/method.md", "blueprint/architecture/"]
+size = "L"
+risk = "high"
+lane = "main"
+ac = [
+  "system.md, platform.md and devops.md written, with architecture.toml as their twin",
+  "architecture.toml parses with no dangling edges",
+  "method.md covers both entry modes, gates, ACRs, executors and tiers",
+]
+
+[[wp]]
+id = "WP-02"
+title = "Contracts K1-K8"
+stage = 1
+needs = ["WP-01"]
+owns = ["blueprint/contracts/"]
+size = "M"
+risk = "high"
+lane = "main"
+ac = [
+  "Eight contracts, each with rules a test can check",
+  "No hostnames, emails or tokens",
+]
+
+[[wp]]
+id = "WP-03"
+title = "Low-level design C01-C06"
+stage = 1
+needs = ["WP-02"]
+owns = [
+  "blueprint/components/C01-blueprint.md",
+  "blueprint/components/C02-plan.md",
+  "blueprint/components/C03-render.md",
+  "blueprint/components/C04-events.md",
+  "blueprint/components/C05-lanes.md",
+  "blueprint/components/C06-gates.md",
+]
+size = "M"
+risk = "low"
+lane = "subagent"
+contracts = ["K1", "K2", "K3", "K4", "K6", "K8"]
+ac = [
+  "Six LLDs, at most 120 lines each, agreeing with K1-K8",
+  "Each names its tests and its build stage",
+]
+
+[[wp]]
+id = "WP-04"
+title = "Low-level design C07-C12"
+stage = 1
+needs = ["WP-02"]
+owns = [
+  "blueprint/components/C07-mirrors.md",
+  "blueprint/components/C08-brief.md",
+  "blueprint/components/C09-retro.md",
+  "blueprint/components/C10-surface.md",
+  "blueprint/components/C11-graph.md",
+  "blueprint/components/C12-adopt.md",
+]
+size = "M"
+risk = "low"
+lane = "subagent"
+contracts = ["K1", "K3", "K5", "K6", "K7"]
+ac = [
+  "Six LLDs, at most 120 lines each, agreeing with K1-K8",
+  "C12 describes Adopt by hand (pilot) and automated (Stage 3)",
+]
+
+[[wp]]
+id = "WP-05"
+title = "Mirror seed: Jira and Confluence push ported from Kaval"
+stage = 1
+needs = ["WP-02"]
+owns = ["melam/mirrors/", "tests/mirrors/"]
+size = "L"
+risk = "high"
+lane = "subagent"
+component = "C07"
+contracts = ["K1", "K3", "K5", "K6"]
+ac = [
+  "Dry run sends only GET requests (test)",
+  "A second --apply right after the first makes no changes (test)",
+  "Redirects never followed; writes never repeated (tests)",
+  "Output never contains the site address, email or token (test)",
+]
+
+[[wp]]
+id = "WP-09"
+title = "Baseline and merge guard v0"
+stage = 1
+needs = ["WP-02"]
+owns = ["melam/guard/", "tests/guard/", ".claude/settings.json", "blueprint/BASELINE.lock"]
+size = "L"
+risk = "high"
+lane = "subagent"
+component = "C06"
+contracts = ["K1", "K6", "K8"]
+ac = [
+  "Frozen edits denied outside acr/*, allowed on acr/* with an ACR doc (tests)",
+  "gh pr merge and pushes to main denied once origin/main exists (tests)",
+  "pre-commit refuses commits on main and lock mismatches (tests)",
+  "verify catches a one-byte change (test)",
+  "The hook answers in under 2 s",
+]
+
+[[wp]]
+id = "WP-06"
+title = "Work graph, ROADMAP, project docs and the plan-layer graph"
+stage = 1
+needs = ["WP-03", "WP-04"]
+owns = [
+  "blueprint/work.toml",
+  "melam.toml",
+  "ROADMAP.md",
+  "CLAUDE.md",
+  "README.md",
+  "scripts/dev/scratch_check.py",
+]
+size = "M"
+risk = "low"
+lane = "main"
+contracts = ["K1", "K2", "K5", "K7"]
+ac = [
+  "Scratch check passes: parse, needs resolve, no cycles, no owns overlap in a wave",
+  "ROADMAP.md is generated from work.toml, never hand-edited",
+  "The plan-layer graph is written to .melam/graph.json and is valid against K7",
+]
+
+[[wp]]
+id = "WP-07"
+title = "First Jira and Confluence push (on Roshan's go)"
+stage = 2
+needs = ["G1", "WP-05"]   # deferred from Inception by Roshan, 2026-11-23; the dry run is proven
+owns = []
+size = "S"
+risk = "high"
+lane = "main"
+contracts = ["K5"]
+ac = [
+  "Space and project exist, created only after Roshan's go",
+  "Read back: one story per WP, links match needs, Inception stories Done",
+  "A second --apply reports 0 changes",
+]
+
+[[wp]]
+id = "WP-08"
+title = "Control tower v0 (artifact)"
+stage = 1
+needs = ["WP-00", "WP-06"]
+owns = []
+size = "M"
+risk = "low"
+lane = "main"
+ac = [
+  "Published as a private artifact",
+  "Checked at 390 px in light and dark",
+  "Shows Kaval findings, Start vs Adopt, the Architecture tab, the graph, stages and critical path, executors and the G1 inbox",
+]
+
+[[gate]]
+id = "G1"
+title = "Inception approved: Roshan merges PR #1 (ARCH-1.0 and scope freeze)"
+kind = "plan"
+needs = ["WP-08", "WP-09"]
+
+# ═══ Stage 2: Core ════════════════════════════════════════════════════════════════════════════
+
+[[wp]]
+id = "WP-10"
+title = "Plan engine: loader, wave calculator, ROADMAP and Mermaid render, CLI entry"
+stage = 2
+needs = ["G1"]
+owns = [
+  "melam/blueprint/",
+  "melam/plan/",
+  "melam/render/",
+  "melam/cli.py",
+  "melam/__main__.py",
+  "pyproject.toml",
+  "tests/blueprint/",
+  "tests/plan/",
+  "tests/render/",
+]
+size = "L"
+risk = "low"
+lane = "session"
+component = "C02"
+contracts = ["K1", "K2", "K6"]
+ac = [
+  "melam check and melam plan implement K1 and K2",
+  "Golden test: the waves, critical path and width match the Stage 1 ROADMAP.md",
+  "melam plan --write regenerates ROADMAP.md byte-identically from the same inputs",
+]
+
+[[wp]]
+id = "WP-11"
+title = "Baseline in CI: arch-verify workflow, main ruleset, melam acr"
+stage = 2
+needs = ["G1"]
+owns = [".github/", "melam/acr/", "tests/acr/"]
+size = "M"
+risk = "high"
+lane = "session"
+component = "C06"
+contracts = ["K6", "K8"]
+ac = [
+  "CI runs lint, types, tests, gitleaks (full history) and arch-verify on every PR",
+  "Delivered as ACR-002: the CI workflow joins BASELINE.lock (ARCH-1.2)",
+  "melam acr new scaffolds the ACR doc on a new acr/ branch",
+]
+
+[[wp]]
+id = "WP-12"
+title = "melam sync: Jira, Confluence and ROADMAP mirrors"
+stage = 2
+needs = ["G1", "WP-05"]
+owns = ["melam/mirrors/", "tests/mirrors/"]
+size = "M"
+risk = "high"
+lane = "session"
+component = "C07"
+contracts = ["K1", "K3", "K5"]
+ac = [
+  "melam sync generalises the seed and adds the ROADMAP mirror",
+  "Idempotent: a second --apply reports 0 changes",
+  "Confluence baseline pages carry an Approved banner, with edits restricted to the owner",
+]
+
+[[wp]]
+id = "WP-13"
+title = "Events and metrics: melam event, status, retro"
+stage = 2
+needs = ["G1"]
+owns = ["melam/events/", "melam/retro/", "tests/events/", "tests/retro/"]
+size = "M"
+risk = "low"
+lane = "session"
+component = "C04"
+contracts = ["K3", "K6"]
+ac = [
+  "melam event and status implement K3: append under a lock, fold, skip malformed lines",
+  "melam retro computes the seven pilot metrics from events and git",
+]
+
+[[wp]]
+id = "WP-14"
+title = "Lanes: briefs, merge cards, merge order and the decision inbox"
+stage = 2
+needs = ["WP-10", "WP-13"]
+owns = ["melam/lanes/", "tests/lanes/"]
+size = "L"
+risk = "high"
+lane = "session"
+component = "C05"
+contracts = ["K2", "K3", "K4"]
+ac = [
+  "melam brief --wp writes a K4 brief of at most 150 lines",
+  "Merge cards posted as PR comments: AC to evidence, files vs owns, conflicts, order",
+  "Lanes start as named background sessions and report by SendMessage; the coordinator records K3 events",
+  "melam inbox lists what waits on Roshan in merge order: ACR PRs, gates, PRs, lane questions",
+]
+
+[[wp]]
+id = "WP-15"
+title = "Resume brief"
+stage = 2
+needs = ["WP-13"]
+owns = ["melam/brief/", "tests/brief/"]
+size = "S"
+risk = "low"
+lane = "subagent"
+component = "C08"
+contracts = ["K3", "K5"]
+ac = [
+  "melam brief prints at most 30 lines: done, running, waiting on Roshan, next, blockers",
+  "A SessionStart hook snippet is documented for Roshan to apply",
+]
+
+[[wp]]
+id = "WP-20"
+title = "Pilot: a live project's Phase 1 in Adopt mode, by hand, measured"
+stage = 2
+needs = ["WP-11", "WP-12", "WP-14"]
+owns = ["docs/pilot/"]
+size = "L"
+risk = "high"
+lane = "main"
+ac = [
+  "The pilot project's ARCH-1.0 set from its architecture.toml and specs, approved by Roshan's merge in that project",
+  "The pilot project's work.toml built from its Phase 1 spec's 12 tasks; waves computed and run in lanes",
+  "The seven pilot metrics measured against their targets in docs/pilot/phase-1.md",
+]
+
+[[gate]]
+id = "G2"
+title = "Checkpoint: Roshan picks Stage 3 items from the pilot numbers"
+kind = "checkpoint"
+needs = ["WP-20"]

@@ -1,0 +1,100 @@
+# gitleaks configuration for Melam.
+#
+# Copied from the reference project (which copied and trimmed Kaval's). Melam's repo may become public, so the
+# HISTORY must be clean, not just the working tree. The rules below enforce CLAUDE.md's rule
+# "no planning-site hostname in git": no real Atlassian site, ServiceNow instance, Azure resource
+# or tenant ID in a committed file. Melam adopts Kaval (AWS) and a private reference project (Azure), so their
+# identifier rules stay too.
+#
+#   gitleaks git --staged    the pre-commit hook (scripts/dev/install-hooks.sh)
+#   gitleaks git .           the whole history
+#   gitleaks dir .           the working tree
+
+[extend]
+useDefault = true
+
+# ─── project-specific rules ──────────────────────────────────
+
+[[rules]]
+id = "aws-account-id"
+description = "AWS account ID in a committed file"
+regex = '''(?i)(aws_?account_?id|account[_-]?id)["'\s:=]+["']?([0-9]{12})["']?'''
+tags = ["aws", "identifier"]
+
+[[rules]]
+id = "aws-arn-with-account"
+description = "ARN containing a real 12-digit account ID"
+# re2 has no lookahead, so the 000000000000 placeholder is cleared by the allowlist below.
+regex = '''arn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:[0-9]{12}:'''
+tags = ["aws", "identifier"]
+
+# A placeholder such as <your-site>.atlassian.net does not match, because the character before the
+# dot is `>`, which is not a host character. The site name is caught with or without `.net` and with
+# a regex-escaped dot (`name\.atlassian`, as in a grep command). Atlassian's own hosts (api., id.,
+# developer.atlassian.com) do not match: `.atlassian` followed by `.com` is neither `.net` nor the
+# end of the name.
+[[rules]]
+id = "real-atlassian-site"
+description = "A real Atlassian site address; write <your-site>.atlassian.net or $JIRA_SITE_URL instead"
+regex = '''(?i)\b[a-z0-9][a-z0-9-]*\\?\.atlassian(?:\\?\.net\b|[^.a-z0-9-]|$)'''
+keywords = ["atlassian"]
+tags = ["identifier", "planning-site"]
+
+[[rules]]
+id = "real-servicenow-instance"
+description = "A real ServiceNow instance address; write <your-pdi>.service-now.com instead"
+regex = '''(?i)\b[a-z0-9][a-z0-9-]*\.service-now\.com\b'''
+keywords = ["service-now.com"]
+tags = ["identifier", "planning-site"]
+
+# An Atlassian cloud ID is a UUID in api.atlassian.com URLs.
+[[rules]]
+id = "atlassian-cloud-id"
+description = "An Atlassian cloud ID (tenant) in an API address; keep it in .env"
+regex = '''(?i)atlassian\.com/ex/(?:jira|confluence)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+keywords = ["atlassian.com/ex/"]
+tags = ["identifier", "planning-site"]
+
+# A resource's name is its address. Placeholders pass (`<your-resource>.`, `{resource}.`), and so do
+# Microsoft's own hosts with no name in front. Every dot may be regex-escaped, the form a grep
+# command would leak.
+[[rules]]
+id = "real-azure-resource"
+description = "A real Azure resource address; write <your-resource>.services.ai.azure.com instead and keep the name in .env"
+regex = '''(?i)\b[a-z0-9][a-z0-9-]*\\?\.(?:services\\?\.ai\\?\.azure\\?\.com|(?:openai|cognitiveservices)\\?\.azure\\?\.com|vault\\?\.azure\\?\.net|(?:search|blob\\?\.core)\\?\.windows\\?\.net|(?:postgres|mysql)\\?\.database\\?\.azure\\?\.com|azurecr\\?\.io|azurewebsites\\?\.net|azurecontainerapps\\?\.io)\b'''
+keywords = ["azure", "windows"]
+tags = ["identifier", "planning-site"]
+
+# An Entra tenant or Azure subscription ID is a bare GUID, so it is caught by its context. The
+# all-zero GUID is cleared by the allowlist.
+[[rules]]
+id = "azure-tenant-or-subscription-id"
+description = "An Entra tenant or Azure subscription ID; keep it out of committed files"
+regex = '''(?i)(?:--(?:tenant|subscription)[\s=]+["']?|(?:tenant|subscription)[_-]?id["'\s:=]+["']?|/subscriptions/|microsoftonline\.com/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+keywords = ["tenant", "subscription", "microsoftonline"]
+tags = ["identifier", "planning-site"]
+
+[[rules]]
+id = "entra-tenant-domain"
+description = "A real Entra tenant domain; write <your-tenant>.onmicrosoft.com instead"
+regex = '''(?i)\b[a-z0-9][a-z0-9-]*\\?\.onmicrosoft\\?\.com\b'''
+keywords = ["onmicrosoft"]
+tags = ["identifier", "planning-site"]
+
+# ─── allowlist ───────────────────────────────────────────────
+
+[allowlist]
+description = "Placeholders and examples"
+
+paths = [
+  '''\.gitleaks\.toml$''',
+]
+
+regexes = [
+  '''000000000000''',                 # placeholder account ID
+  '''(?i)you@example\.com''',
+  '''(?i)change-?me''',
+  '''(?i)<[a-z_-]+>''',               # <your-key-here>
+  '''(?i)xxx+''',
+  '''(?i)placeholder''',
+]

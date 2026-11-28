@@ -301,9 +301,9 @@ def test_engine_render_follows_the_c01_c02_interfaces(
 
     modules = {
         "melam.blueprint.work": SimpleNamespace(load_work=lambda path: ("work", path.name)),
-        "melam.blueprint.check": SimpleNamespace(contract_ids=lambda root: {"K1"}),
+        "melam.blueprint.paths": SimpleNamespace(contract_ids=lambda root: {"K1"}),
         "melam.blueprint.settings": SimpleNamespace(
-            load_settings=lambda path: SimpleNamespace(lanes=SimpleNamespace(max=3))
+            load_settings=lambda path: SimpleNamespace(lanes_max=3)
         ),
         "melam.plan.plan": SimpleNamespace(
             compute_plan=lambda work, ids, states, lanes: ("plan", work, sorted(ids), lanes)
@@ -317,3 +317,14 @@ def test_engine_render_follows_the_c01_c02_interfaces(
     assert result == ("plan", work, ["K1"], 3)
     assert states["WP-01"] == "merged"
     assert not (repo / "ROADMAP.md").exists()
+
+
+def test_engine_render_runs_on_the_real_plan_engine(tmp_path: Path) -> None:
+    """The bridge matches the engine that exists, not only a stand-in shaped like the design."""
+    import shutil
+
+    here = Path(__file__).resolve().parents[2]
+    shutil.copytree(here / "blueprint", tmp_path / "blueprint")
+    shutil.copy(here / "melam.toml", tmp_path / "melam.toml")
+    text = roadmap.engine_render(tmp_path)
+    assert text.startswith("# ") and "WP-10" in text

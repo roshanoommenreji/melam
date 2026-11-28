@@ -35,7 +35,7 @@ def engine_render(repo: Path) -> str:
     refuses the input."""
     try:
         blueprint_work = import_module("melam.blueprint.work")
-        blueprint_check = import_module("melam.blueprint.check")
+        blueprint_paths = import_module("melam.blueprint.paths")
         blueprint_settings = import_module("melam.blueprint.settings")
         plan_mod = import_module("melam.plan.plan")
         roadmap_mod = import_module("melam.plan.roadmap")
@@ -44,9 +44,9 @@ def engine_render(repo: Path) -> str:
     states, _ = repo_plan.fold_events(repo / ".melam" / "events.jsonl")
     try:
         work: Any = blueprint_work.load_work(repo / "blueprint" / "work.toml")
-        ids: Any = blueprint_check.contract_ids(repo)
+        ids: Any = blueprint_paths.contract_ids(repo)
         settings: Any = blueprint_settings.load_settings(repo / "melam.toml")
-        lanes = getattr(getattr(settings, "lanes", None), "max", None)
+        lanes = getattr(settings, "lanes_max", None)
         result: Any = plan_mod.compute_plan(work, ids, states, lanes if lanes else 4)
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / TARGET

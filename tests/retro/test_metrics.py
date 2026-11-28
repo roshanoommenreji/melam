@@ -98,8 +98,6 @@ def test_docs_only_share_within_target(tmp_path: Path) -> None:
 
 def _generated_repo(tmp_path: Path) -> Repo:
     r = Repo(tmp_path)
-    (tmp_path / "scripts" / "dev").mkdir(parents=True)
-    shutil.copy(REPO / "scripts" / "dev" / "scratch_check.py", tmp_path / "scripts" / "dev")
     (tmp_path / "blueprint").mkdir()
     shutil.copy(REPO / "blueprint" / "work.toml", tmp_path / "blueprint" / "work.toml")
     from melam.retro import regen
@@ -116,7 +114,7 @@ def test_hand_edit_detected_when_roadmap_differs_from_regeneration(tmp_path: Pat
     assert (clean.value, clean.passed, clean.n) == (0.0, True, 1)
     # a status column that moved on is regenerated state, not a hand edit
     roadmap = (tmp_path / "ROADMAP.md").read_text(encoding="utf-8")
-    moved = roadmap.replace("| todo |", "| merged |", 3)
+    moved = roadmap.replace(", todo)", ", merged)", 3)
     r.commit({"ROADMAP.md": moved}, "regenerated with newer state")
     assert metrics.hand_edits_to_generated(
         Context(root=tmp_path, now=at(23), events=[])

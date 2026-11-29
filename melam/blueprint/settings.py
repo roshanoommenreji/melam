@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -22,12 +23,31 @@ _KEYS: dict[str, tuple[str, ...]] = {
     "lanes": ("max", "default_model", "executor"),
     "merge": ("mode",),
     "mirrors": ("jira_project", "confluence_space", "artifact_url_file"),
+    "guard": ("files",),
 }
 _ADDRESS_MARKS = ("://", "@", ".atlassian")
 
 
 def _err(message: str) -> BlueprintError:
     return BlueprintError(f"melam.toml: {message}")
+
+
+def _guard_files(value: object) -> tuple[str, ...]:
+    """`[guard].files` (K5): repo-relative POSIX paths. `melam.guard` repeats these checks."""
+    if not isinstance(value, list):
+        raise _err("'guard.files' must be an array of repo-relative paths")
+    for entry in value:
+        if not isinstance(entry, str) or not entry:
+            raise _err("'guard.files' entries must be non-empty strings")
+        if "\\" in entry or entry.startswith("/") or re.match(r"^[A-Za-z]:", entry):
+            raise _err(f"'guard.files' entry '{entry}' must be relative, with / separators")
+        if ".." in entry.split("/"):
+            raise _err(f"'guard.files' entry '{entry}' must not contain ..")
+        if any(ch in entry for ch in "*?["):
+            raise _err(f"'guard.files' entry '{entry}' must not contain * ? [")
+        if "://" in entry or "@" in entry:
+            raise _err(f"'guard.files' entry '{entry}' looks like an address")
+    return tuple(value)
 
 
 def load_settings(path: Path) -> Settings:
@@ -62,6 +82,7 @@ def load_settings(path: Path) -> Settings:
     for dotted in ("mirrors.jira_project", "mirrors.confluence_space", "mirrors.artifact_url_file"):
         if dotted in values and not isinstance(values[dotted], str):
             raise _err(f"'{dotted}' must be a string")
+    guard_files = _guard_files(values["guard.files"]) if "guard.files" in values else None
     return Settings(
         name=name,
         key=key,
@@ -74,4 +95,5 @@ def load_settings(path: Path) -> Settings:
         jira_project=values.get("mirrors.jira_project", ""),
         confluence_space=values.get("mirrors.confluence_space", ""),
         artifact_url_file=values.get("mirrors.artifact_url_file", ""),
+        guard_files=guard_files,
     )

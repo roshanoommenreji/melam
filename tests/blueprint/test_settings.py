@@ -82,3 +82,51 @@ def test_missing_file_is_environment_error(tmp_path: Path) -> None:
     with pytest.raises(BlueprintError) as info:
         load_settings(tmp_path / "melam.toml")
     assert info.value.code == 2
+
+
+def test_guard_files_default_is_none_and_empty_list_is_kept(tmp_path: Path) -> None:
+    assert load_settings(_write(tmp_path, GOOD)).guard_files is None
+    assert load_settings(_write(tmp_path, GOOD + "\n[guard]\n")).guard_files is None
+    assert load_settings(_write(tmp_path, GOOD + "\n[guard]\nfiles = []\n")).guard_files == ()
+
+
+def test_guard_files_custom_list(tmp_path: Path) -> None:
+    text = GOOD + '\n[guard]\nfiles = [".github/workflows/ci.yml", "ops/hooks.json"]\n'
+    s = load_settings(_write(tmp_path, text))
+    assert s.guard_files == (".github/workflows/ci.yml", "ops/hooks.json")
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        '"/etc/ci.yml"',
+        '"C:/x/ci.yml"',
+        '"../x.yml"',
+        '"a/../b.yml"',
+        '"a\\\\b.yml"',
+        '"*.yml"',
+        '"a?.yml"',
+        '"a[1].yml"',
+        '"https://x.example/ci.yml"',
+        '"me@x.y"',
+        '""',
+        "5",
+        "true",
+    ],
+)
+def test_guard_files_bad_entries_rejected(tmp_path: Path, entry: str) -> None:
+    with pytest.raises(BlueprintError, match=r"guard\.files"):
+        load_settings(_write(tmp_path, GOOD + f"\n[guard]\nfiles = [{entry}]\n"))
+
+
+@pytest.mark.parametrize("body", ['files = "ci.yml"', "files = 3"])
+def test_guard_files_must_be_an_array(tmp_path: Path, body: str) -> None:
+    with pytest.raises(BlueprintError, match=r"guard\.files"):
+        load_settings(_write(tmp_path, GOOD + f"\n[guard]\n{body}\n"))
+
+
+def test_guard_unknown_key_rejected(tmp_path: Path) -> None:
+    with pytest.raises(BlueprintError, match=r"unknown key.*guard\.mode"):
+        load_settings(_write(tmp_path, GOOD + '\n[guard]\nmode = "x"\n'))
+    with pytest.raises(BlueprintError, match=r"\[guard\] must be a table"):
+        load_settings(_write(tmp_path, 'guard = "x"\n' + GOOD))

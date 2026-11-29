@@ -120,8 +120,20 @@ def test_shell_write_to_frozen_path_denied(repo: Repo) -> None:
 CI = ".github/workflows/ci.yml"
 
 
+def _list_on_main(repo: Repo, *rels: str, config: str | None = None) -> None:
+    """Commit the files and a lock that lists them to origin/main (from main)."""
+    for rel in rels:
+        repo.write(rel, "name: ci\n")
+    if config is not None:
+        repo.write("melam.toml", config)
+    repo.relock("ARCH-1.1")
+    repo.commit("list enforcement files")
+    git(repo.root, "push", "-q", "origin", "main")
+
+
 def test_ci_workflow_is_frozen_off_acr(repo: Repo) -> None:
-    """ACR-002: the workflow that runs arch-verify is under the baseline."""
+    """ACR-002: the workflow that runs arch-verify is under the baseline (ACR-004: once listed)."""
+    _list_on_main(repo, CI)
     repo.switch_new("wp/x")
     reason = decide(repo, "Edit", file_path=str(repo.root / CI))
     assert reason is not None and CI in reason and "acr/ACR-nnn" in reason
@@ -133,6 +145,30 @@ def test_ci_workflow_is_frozen_off_acr(repo: Repo) -> None:
     repo.switch_new("acr/ACR-002-ci")
     assert decide(repo, "Edit", file_path=str(repo.root / CI)) is not None  # no doc yet
     repo.write("blueprint/changes/ACR-002-ci.md", "# ACR-002\n")
+    assert decide(repo, "Edit", file_path=str(repo.root / CI)) is None
+
+
+def test_unlisted_ci_workflow_is_free(repo: Repo) -> None:
+    """ACR-004: a project whose lock does not list ci.yml can edit it (Dependabot)."""
+    repo.write(CI, "name: ci\n")
+    repo.write("melam.toml", "[guard]\nfiles = []\n")
+    repo.relock("ARCH-1.1")
+    repo.commit("project without enforcement files")
+    git(repo.root, "push", "-q", "origin", "main")
+    assert CI not in lock.build_files(str(repo.root))
+    repo.switch_new("wp/x")
+    assert decide(repo, "Edit", file_path=str(repo.root / CI)) is None
+    assert decide(repo, "Bash", command=f"echo x > {CI}") is None
+    # the rest of the baseline is still frozen
+    assert decide(repo, "Edit", file_path=str(repo.root / FROZEN)) is not None
+
+
+def test_custom_enforcement_list_is_frozen_once_locked(repo: Repo) -> None:
+    other = "ops/pipeline.yml"
+    _list_on_main(repo, other, CI, config='[guard]\nfiles = ["ops/pipeline.yml"]\n')
+    assert other in lock.build_files(str(repo.root)) and CI not in lock.build_files(str(repo.root))
+    repo.switch_new("wp/x")
+    assert decide(repo, "Edit", file_path=str(repo.root / other)) is not None
     assert decide(repo, "Edit", file_path=str(repo.root / CI)) is None
 
 

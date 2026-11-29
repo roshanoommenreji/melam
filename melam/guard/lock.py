@@ -61,6 +61,54 @@ def render_lock(version: str, created: str, files: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _bad_enforcement_entry(entry: object) -> str | None:
+    """Why a `[guard].files` entry is refused (K5), or None. Mirrors C01's check, on purpose:
+    the guard does not import `melam.blueprint`."""
+    if not isinstance(entry, str) or not entry:
+        return "must be a non-empty string"
+    if "\\" in entry or entry.startswith("/") or re.match(r"^[A-Za-z]:", entry):
+        return "must be a relative path with / separators"
+    if ".." in entry.split("/"):
+        return "must not contain .."
+    if any(ch in entry for ch in "*?["):
+        return "must not contain * ? ["
+    if "://" in entry or "@" in entry:
+        return "must not be an address"
+    return None
+
+
+def enforcement_files(root: str) -> tuple[str, ...]:
+    """The project's enforcement files: `[guard].files` in melam.toml (K5), else the default.
+
+    Only that one key is read; the rest of melam.toml is `melam check`'s business.
+    """
+    path = os.path.join(root, "melam.toml")
+    try:
+        with open(path, "rb") as fh:
+            data = tomllib.load(fh)
+    except FileNotFoundError:
+        return rules.DEFAULT_ENFORCEMENT_FILES
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise LockError(f"melam.toml cannot be read for [guard].files ({e})") from e
+    table = data.get("guard")
+    if table is None:
+        return rules.DEFAULT_ENFORCEMENT_FILES
+    if not isinstance(table, dict):
+        raise LockError("melam.toml: 'guard' must be a table")
+    for key in sorted(set(table) - {"files"}):
+        raise LockError(f"melam.toml: unknown key 'guard.{key}'")
+    files = table.get("files")
+    if files is None:
+        return rules.DEFAULT_ENFORCEMENT_FILES
+    if not isinstance(files, list):
+        raise LockError("melam.toml: 'guard.files' must be an array of paths")
+    for entry in files:
+        why = _bad_enforcement_entry(entry)
+        if why is not None:
+            raise LockError(f"melam.toml: 'guard.files' entry {entry!r} {why}")
+    return tuple(files)
+
+
 def frozen_files(root: str) -> list[str]:
     """Every frozen file on disk (the lock itself is never listed)."""
     out: list[str] = []
@@ -74,7 +122,7 @@ def frozen_files(root: str) -> list[str]:
     guard = os.path.join(root, "melam", "guard")
     if os.path.isdir(guard):
         out += [f"melam/guard/{n}" for n in os.listdir(guard) if n.endswith(".py")]
-    out += [f for f in rules.FROZEN_FILES if os.path.isfile(os.path.join(root, f))]
+    out += [f for f in enforcement_files(root) if os.path.isfile(os.path.join(root, f))]
     return sorted(set(out))
 
 

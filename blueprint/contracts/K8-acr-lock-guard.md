@@ -20,13 +20,16 @@ created = "2026-11-23"
 2. **`files` lists every frozen file:**
    - `blueprint/architecture/*`;
    - `blueprint/contracts/*`;
-   - the guard's own files (`melam/guard/*.py`, `scripts/dev/install-hooks.sh`, and, once each
-     exists, `.claude/settings.json` and the plugin's `plugin/hooks/hooks.json`, which wires the
-     guard in an installed plugin);
-   - the CI workflow that runs `arch-verify`, `.github/workflows/ci.yml` (joined by ACR-002), so
-     no PR can weaken the check that enforces the baseline.
+   - the guard's own modules (`melam/guard/*.py`);
+   - the project's **enforcement files**, from `[guard].files` in `melam.toml` (K5; ACR-004). The
+     default, when `[guard]` or `files` is absent, is `scripts/dev/install-hooks.sh`,
+     `.claude/settings.json`, the plugin's `plugin/hooks/hooks.json` (which wires the guard in an
+     installed plugin) and the CI workflow that runs `arch-verify`, `.github/workflows/ci.yml`
+     (joined by ACR-002), so no PR can weaken the check that enforces the baseline. `lock` lists
+     each one that exists. `files = []` means the project freezes none.
 
-   The lock never lists itself, but it is always frozen.
+   The lock never lists itself, but it is always frozen. **A file is frozen when the lock lists
+   it**, so an enforcement file is under the baseline exactly while it is in the lock.
 3. **The effective lock** is the lock file as it is on `origin/main`. If that ref doesn't exist,
    it is the one on `main`. If neither has a lock, **nothing is frozen**, and only the merge rules
    below apply.

@@ -26,15 +26,36 @@ def test_frozen_patterns() -> None:
         "blueprint/architecture/x.md",
         "BLUEPRINT/contracts/K9.md",
         "melam/guard/new.py",
-        "scripts/dev/install-hooks.sh",
-        ".claude/settings.json",
-        "plugin/hooks/hooks.json",
         "blueprint/BASELINE.lock",
     ):
         assert rules.is_frozen(p, f), p
+    # ACR-004: an enforcement file is frozen when the lock lists it, not by its name
+    for p in rules.DEFAULT_ENFORCEMENT_FILES:
+        assert not rules.is_frozen(p, f), p
+        assert rules.is_frozen(p, rules.frozen_index([p])), p
+        assert rules.is_frozen(p.upper(), rules.frozen_index([p])), p
     for p in ("README.md", "melam/guard/notes.md", "melam/guard/sub/a.py",
               "blueprint/changes/a.md"):
         assert not rules.is_frozen(p, f), p
+
+
+def test_default_enforcement_files_unchanged() -> None:
+    assert rules.DEFAULT_ENFORCEMENT_FILES == (
+        "scripts/dev/install-hooks.sh",
+        ".claude/settings.json",
+        "plugin/hooks/hooks.json",
+        ".github/workflows/ci.yml",
+    )
+    assert rules.FROZEN_FILES == rules.DEFAULT_ENFORCEMENT_FILES  # old name kept as an alias
+
+
+def test_touches_frozen_follows_the_lock_not_the_name() -> None:
+    ci = ".github/workflows/ci.yml"
+    none, listed = rules.frozen_index([]), rules.frozen_index([ci])
+    assert not rules.touches_frozen(ci, none, False)
+    assert rules.touches_frozen(ci, listed, False)
+    assert not rules.touches_frozen(".github", none, True)
+    assert rules.touches_frozen(".github", listed, True)
 
 
 def test_acr_branch() -> None:

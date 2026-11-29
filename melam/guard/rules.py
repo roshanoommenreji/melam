@@ -13,12 +13,15 @@ VERSION_RE = re.compile(r"^ARCH-(\d+)\.(\d+)$")
 LOCK_PATH = "blueprint/BASELINE.lock"
 FROZEN_DIRS = ("blueprint/architecture/", "blueprint/contracts/")
 GUARD_DIR = "melam/guard/"
-FROZEN_FILES = (
+# The enforcement files a project freezes unless its melam.toml says otherwise ([guard].files,
+# K5). They are frozen when the lock lists them, not by name (K8 rule 2, ACR-004).
+DEFAULT_ENFORCEMENT_FILES = (
     "scripts/dev/install-hooks.sh",
     ".claude/settings.json",
     "plugin/hooks/hooks.json",
     ".github/workflows/ci.yml",
 )
+FROZEN_FILES = DEFAULT_ENFORCEMENT_FILES  # the old name
 FAIL_CLOSED_DIRS = ("blueprint/architecture/", "blueprint/contracts/", "melam/guard/")
 FAIL_CLOSED_FILES = (
     "blueprint/baseline.lock",
@@ -111,8 +114,12 @@ def frozen_index(files: Iterable[str]) -> frozenset[str]:
 
 
 def matches_pattern(rel: str) -> bool:
+    """Frozen by shape: the lock, the baseline folders, the guard's own modules.
+
+    Enforcement files are not here: they are frozen when the lock lists them (`is_frozen`).
+    """
     low = rel.casefold()
-    if low == LOCK_PATH.casefold() or low in FROZEN_FILES:
+    if low == LOCK_PATH.casefold():
         return True
     if any(low.startswith(d) for d in FROZEN_DIRS):
         return True
@@ -137,7 +144,7 @@ def touches_frozen(rel: str, listed: Collection[str], destructive: bool) -> bool
         return True
     if destructive:
         prefix = low + "/"
-        parents = (*FROZEN_DIRS, GUARD_DIR, *FROZEN_FILES, LOCK_PATH.casefold(), *listed)
+        parents = (*FROZEN_DIRS, GUARD_DIR, LOCK_PATH.casefold(), *listed)
         return any(f.startswith(prefix) for f in parents)
     return False
 

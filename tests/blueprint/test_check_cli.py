@@ -62,3 +62,22 @@ def test_lock_mismatch_is_reported(
     (project / "blueprint" / "contracts" / "K1-blueprint-files.md").write_text("changed\n")
     assert run(args(project)) == 1
     assert "LOCK" in capsys.readouterr().err
+
+
+def test_guard_table_accepted_and_ci_yml_free_when_unlisted(
+    project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """ACR-004: a second project with its own ci.yml sets `[guard] files = []` and goes green."""
+    from melam.guard import lock
+
+    (project / "blueprint" / "work.toml").write_text(HEADER + wp_block("WP-01"), encoding="utf-8")
+    (project / ".github" / "workflows").mkdir(parents=True)
+    (project / ".github" / "workflows" / "ci.yml").write_text("name: ci\n", encoding="utf-8")
+    toml = project / "melam.toml"
+    toml.write_text(toml.read_text(encoding="utf-8") + "\n[guard]\nfiles = []\n", encoding="utf-8")
+    lock.write_lock(str(project), "ARCH-1.0", "2026-11-29")
+    assert ".github/workflows/ci.yml" not in lock.read_tree_lock(str(project)).files  # type: ignore[union-attr]
+    code = run(args(project))
+    err = capsys.readouterr().err
+    assert "frozen but not listed" not in err and "[guard]" not in err, err
+    assert code == 0, err

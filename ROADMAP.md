@@ -19,10 +19,11 @@
 | 9 | WP-20 (L, todo) | 6 |
 | 10 | G2 (gate, todo) | 0 |
 | 11 | WP-21 (M, todo), WP-23 (S, todo), WP-24 (S, todo), WP-25 (S, todo), WP-26 (S, todo) | 2 |
+| 12 | WP-27 (S, todo) | 1 |
 
 ## Critical path
 
-WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2 -> WP-21
+WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2 -> WP-21 -> WP-27
 
 - WP-01: Method and architecture trio (project, platform, DevOps)
 - WP-02: Contracts K1-K8
@@ -35,6 +36,7 @@ WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2
 - WP-20: Pilot: a live project's Phase 1 in Adopt mode, by hand, measured
 - G2: Checkpoint: Roshan picks Stage 3 items from the pilot numbers
 - WP-21: Cross-repo events: one log per session and a --repo flag on melam event (pilot findings 1, 2)
+- WP-27: Wire the Stage 3 pieces: dispatcher options for events and the in-flight check in the lane brief
 
 ## Width and conflicts
 
@@ -47,4 +49,4 @@ WP-00, WP-01
 
 ## ETA
 
-- 35 h of lane time with 4 lanes (S=1 h, M=3 h, L=6 h until velocity is measured)
+- 36 h of lane time with 4 lanes (S=1 h, M=3 h, L=6 h until velocity is measured)

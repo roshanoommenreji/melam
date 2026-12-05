@@ -416,3 +416,20 @@ ac = [
   "The warning names the serial path, and the exit code is unchanged",
   "A test uses the Thalam delta plan's serial critical path",
 ]
+
+[[wp]]
+id = "WP-27"
+title = "Wire the Stage 3 pieces: dispatcher options for events and the in-flight check in the lane brief"
+stage = 3
+needs = ["WP-21", "WP-24"]
+owns = ["melam/cli.py", "melam/lanes/cli.py", "tests/events/test_dispatch.py", "tests/lanes/test_cli.py"]
+size = "S"
+risk = "low"
+lane = "session"
+component = "C10"
+contracts = ["K6"]
+ac = [
+  "The dispatcher accepts event --repo, --events-dir, event import and status --events-dir, and still only routes",
+  "melam brief --wp refuses a lane for a ticket or WP already in flight, with one plain line",
+  "The existing CLI tests are unchanged and green",
+]

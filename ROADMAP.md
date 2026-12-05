@@ -18,7 +18,7 @@
 | 8 | WP-14 (L, todo), WP-15 (S, todo) | 4 |
 | 9 | WP-20 (L, todo) | 6 |
 | 10 | G2 (gate, todo) | 0 |
-| 11 | WP-21 (M, todo), WP-22 (S, todo), WP-23 (S, todo), WP-24 (S, todo), WP-25 (S, todo), WP-26 (S, todo) | 2 |
+| 11 | WP-21 (M, todo), WP-23 (S, todo), WP-24 (S, todo), WP-25 (S, todo), WP-26 (S, todo) | 2 |
 
 ## Critical path
 
@@ -38,7 +38,7 @@ WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2
 
 ## Width and conflicts
 
-- Width: 6 work packages at most in one wave
+- Width: 5 work packages at most in one wave
 - Conflicts: none
 
 ## Ready now

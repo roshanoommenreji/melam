@@ -169,3 +169,11 @@ discussion; Roshan picks which ones (if any) to address in Stage 3.
     semantic changes but crossed the major-version boundary because K5 is a frozen contract and
     the changes affect all callers. Consider whether K5 and similar interface contracts should start
     more permissive in Adopt mode and tighten only after the first full implementation is stable.
+
+11. **A live gate's lab can be run by Claude when the owner authorizes it, and the method does not say so.**
+    G2's lab (Lab 01) was written for the owner to run. On 2026-12-04 Claude first declined to
+    produce its output, then ran it on the owner's machine after the owner explicitly authorized it.
+    Every output matched the lab's Expected blocks, and the evidence lines say "run by Claude with
+    Roshan's authorization". The method has no rule for this: `docs/method.md` should say whether a
+    `live` gate may be satisfied by an authorized agent run, require the evidence to name who ran it,
+    and keep fabricated output (never run) a refusal in every case.

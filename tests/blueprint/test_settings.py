@@ -130,3 +130,24 @@ def test_guard_unknown_key_rejected(tmp_path: Path) -> None:
         load_settings(_write(tmp_path, GOOD + '\n[guard]\nmode = "x"\n'))
     with pytest.raises(BlueprintError, match=r"\[guard\] must be a table"):
         load_settings(_write(tmp_path, 'guard = "x"\n' + GOOD))
+
+
+def test_retro_generated_files_default_empty_and_custom(tmp_path: Path) -> None:
+    assert load_settings(_write(tmp_path, GOOD)).retro_generated_files == ()
+    assert load_settings(_write(tmp_path, GOOD + "\n[retro]\n")).retro_generated_files == ()
+    text = GOOD + '\n[retro]\ngenerated_files = ["ROADMAP.md", "docs/x.md"]\n'
+    got = load_settings(_write(tmp_path, text)).retro_generated_files
+    assert got == ("ROADMAP.md", "docs/x.md")
+
+
+@pytest.mark.parametrize("entry", ['"/a.md"', '"../a.md"', '"*.md"', '""', "5", '"me@x.y"'])
+def test_retro_generated_files_bad_entries_rejected(tmp_path: Path, entry: str) -> None:
+    with pytest.raises(BlueprintError, match=r"retro\.generated_files"):
+        load_settings(_write(tmp_path, GOOD + f"\n[retro]\ngenerated_files = [{entry}]\n"))
+
+
+def test_retro_unknown_key_and_non_array_rejected(tmp_path: Path) -> None:
+    with pytest.raises(BlueprintError, match=r"retro\.nope"):
+        load_settings(_write(tmp_path, GOOD + "\n[retro]\nnope = 1\n"))
+    with pytest.raises(BlueprintError, match=r"retro\.generated_files"):
+        load_settings(_write(tmp_path, GOOD + '\n[retro]\ngenerated_files = "ROADMAP.md"\n'))

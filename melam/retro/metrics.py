@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
+from melam.blueprint.settings import load_settings
 from melam.events import Event, fold, read_events
 from melam.events.model import id_kind, parse_ts
 
@@ -167,9 +168,20 @@ def docs_only_commit_share(ctx: Context) -> Metric:
 # ------------------------------------------------------------------ 4. hand edits
 
 
+def _opted_out(root: Path) -> tuple[str, ...]:
+    """`[retro].generated_files` (K5): files the project maintains by hand on purpose."""
+    toml = root / "melam.toml"
+    try:
+        return load_settings(toml).retro_generated_files if toml.is_file() else ()
+    except Exception:  # a broken melam.toml is reported by `melam check`, not here
+        return ()
+
+
 def hand_edits_to_generated(ctx: Context) -> Metric:
     candidates = [] if gitfacts.file_at_head(ctx.root, regen.ROADMAP) is None else [regen.ROADMAP]
     candidates += [f for f in gitfacts.generated_header_files(ctx.root) if f not in candidates]
+    skip = {f.lower() for f in _opted_out(ctx.root)}
+    candidates = [f for f in candidates if f.lower() not in skip]
     edited: list[str] = []
     unverified: list[str] = []
     checked = 0

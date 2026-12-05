@@ -42,6 +42,7 @@ class FakeAtlassian:
         self._next_link = 1
         self.transitions_posted: list[str] = []
         self.unreachable_on: str | None = None
+        self.confluence_down: str | None = None  # "suspended" or "other": every /wiki/ answers 503
         self.restrictions: dict[str, list[str]] = {}  # page id -> accounts allowed to edit
         self._next_page = 1000
         self._next_issue = 1
@@ -107,6 +108,14 @@ class FakeAtlassian:
         q = {k: v[0] for k, v in urllib.parse.parse_qs(split.query).items()}
         p = split.path
         if p.startswith("/wiki/"):
+            if self.confluence_down == "suspended":
+                return 503, {
+                    "errorMessage": "Your Confluence Cloud subscription has been deactivated "
+                    "due to inactivity",
+                    "errorCode": "SUSPENDED_INACTIVITY",
+                }
+            if self.confluence_down:
+                return 503, {"message": "Service Unavailable"}
             return self._confluence(method, p, q, body)
         return self._jira(method, p, q, body)
 

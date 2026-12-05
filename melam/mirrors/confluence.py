@@ -44,8 +44,17 @@ class RestrictOp:
     action: str  # set | unchanged
 
 
+class ConfluenceDeactivated(MirrorError):
+    """Atlassian answers 503 SUSPENDED...: the Confluence subscription is off, so retrying is
+    pointless. `melam sync` skips that half and carries on with Jira."""
+
+
 def find_space(client: Client, key: str) -> Space | None:
     status, body = client.get(f"/wiki/api/v2/spaces?keys={urllib.parse.quote(key)}")
+    if status == 503 and str(body.get("errorCode", "")).startswith("SUSPENDED"):
+        raise ConfluenceDeactivated(
+            "the site's Confluence is deactivated (Atlassian says: inactivity)"
+        )
     if status != 200:
         raise api_error("Looking up the Confluence space", status, body)
     results = body.get("results") or []

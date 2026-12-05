@@ -8,20 +8,21 @@
 
 | Wave | Items | Est. hours |
 |---|---|---|
-| 1 | WP-00 (M, done), WP-01 (L, done) | 5 |
-| 2 | WP-02 (M, done) | 3 |
-| 3 | WP-03 (M, done), WP-04 (M, done), WP-05 (L, done), WP-09 (L, done) | 5 |
-| 4 | WP-06 (M, done) | 3 |
-| 5 | WP-08 (M, done) | 3 |
-| 6 | G1 (gate, passed) | 0 |
-| 7 | WP-07 (S, todo), WP-10 (L, merged), WP-11 (M, merged), WP-12 (M, merged), WP-13 (M, merged) | 4 |
+| 1 | WP-00 (M, todo), WP-01 (L, todo) | 5 |
+| 2 | WP-02 (M, todo) | 3 |
+| 3 | WP-03 (M, todo), WP-04 (M, todo), WP-05 (L, todo), WP-09 (L, todo) | 5 |
+| 4 | WP-06 (M, todo) | 3 |
+| 5 | WP-08 (M, todo) | 3 |
+| 6 | G1 (gate, todo) | 0 |
+| 7 | WP-07 (S, todo), WP-10 (L, todo), WP-11 (M, todo), WP-12 (M, todo), WP-13 (M, todo) | 4 |
 | 8 | WP-14 (L, todo), WP-15 (S, todo) | 4 |
 | 9 | WP-20 (L, todo) | 6 |
 | 10 | G2 (gate, todo) | 0 |
+| 11 | WP-21 (M, todo), WP-22 (S, todo), WP-23 (S, todo), WP-24 (S, todo), WP-25 (S, todo), WP-26 (S, todo) | 2 |
 
 ## Critical path
 
-WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2
+WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2 -> WP-21
 
 - WP-01: Method and architecture trio (project, platform, DevOps)
 - WP-02: Contracts K1-K8
@@ -33,16 +34,17 @@ WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2
 - WP-14: Lanes: briefs, merge cards, merge order and the decision inbox
 - WP-20: Pilot: a live project's Phase 1 in Adopt mode, by hand, measured
 - G2: Checkpoint: Roshan picks Stage 3 items from the pilot numbers
+- WP-21: Cross-repo events: one log per session and a --repo flag on melam event (pilot findings 1, 2)
 
 ## Width and conflicts
 
-- Width: 5 work packages at most in one wave
+- Width: 6 work packages at most in one wave
 - Conflicts: none
 
 ## Ready now
 
-WP-07, WP-14, WP-15
+WP-00, WP-01
 
 ## ETA
 
-- 33 h of lane time with 4 lanes (S=1 h, M=3 h, L=6 h until velocity is measured)
+- 35 h of lane time with 4 lanes (S=1 h, M=3 h, L=6 h until velocity is measured)

@@ -46,18 +46,23 @@ def parse_roadmap(text: str) -> tuple[dict[str, int], list[str], int]:
     return waves, path, width
 
 
-def check_against(work_file: Path, roadmap_file: Path) -> None:
+def check_against(work_file: Path, roadmap_file: Path, *, pinned: bool = True) -> None:
     plan = compute_plan(load_work(work_file), CONTRACTS)
     waves, path, width = parse_roadmap(roadmap_file.read_text(encoding="utf-8"))
     computed = {i: w.index for w in plan.waves for i in w.items}
     assert computed == waves
-    assert list(plan.critical_path) == path == EXPECTED_PATH
-    assert plan.width == width == 5
-    assert len(plan.waves) == 10
+    assert list(plan.critical_path) == path
+    assert plan.width == width
+    if pinned:
+        assert path == EXPECTED_PATH
+        assert plan.width == 5
+        assert len(plan.waves) == 10
+    else:  # the real repo grows Stage 3 after G2: the Stage 1-2 path stays its prefix
+        assert path[: len(EXPECTED_PATH)] == EXPECTED_PATH
 
 
 def test_wave_table_matches_roadmap(repo: Path) -> None:
-    check_against(repo / "blueprint" / "work.toml", repo / "ROADMAP.md")
+    check_against(repo / "blueprint" / "work.toml", repo / "ROADMAP.md", pinned=False)
 
 
 def test_wave_table_matches_inception_fixture() -> None:

@@ -39,8 +39,8 @@ hand, following the method, as a test of whether the method is learnable and wor
 | ACR-002 | `ask` and `load_graph` enter K8/K9 (ARCH-1.2) | #38 | done |
 | – | Port owner's loader branch onto main | #39 | done |
 | ACR-003 | Contracts follow the ported loader (ARCH-2.0) | #41 | done |
-| WP-06 | Lab 01 and Phase 1 docs | pending | in progress |
-| WP-07 | Evidence record, SPEC-002 Built, ROADMAP done | – | pending |
+| WP-06 | Lab 01 and Phase 1 docs | #43 | done |
+| WP-07 | Evidence record, SPEC-002 Built, ROADMAP done | #44, #46 | done (G2 passed 2026-12-05) |
 
 ---
 

@@ -327,3 +327,108 @@ id = "G2"
 title = "Checkpoint: Roshan picks Stage 3 items from the pilot numbers"
 kind = "checkpoint"
 needs = ["WP-20"]
+
+# ═══ Stage 3: picked at G2 on 2026-12-05 from the WP-20 pilot (docs/pilot/phase-1.md) ═══════════
+# Source: vault inbox "Melam Stage 3 shortlist". Findings 1+2, 6, 11, 5 first; 7 and 4 in the same
+# sitting. Two calls of 2026-12-05: cross-repo events get a flag, not a K3 change; a live gate
+# needs Roshan's explicit go each time.
+
+[[wp]]
+id = "WP-21"
+title = "Cross-repo events: one log per session and a --repo flag on melam event (pilot findings 1, 2)"
+stage = 3
+needs = ["G2"]
+owns = ["melam/events/", "tests/events/"]
+size = "M"
+risk = "high"
+lane = "session"
+component = "C04"
+contracts = ["K3", "K6"]
+ac = [
+  "melam event takes --repo and records it; every K3 event type and the line shape stay as they are, so no ACR",
+  "Lanes in worktrees of any repo append to the one log of the coordinating session, and melam status folds them",
+  "melam retro can read a pilot's events without rebuilding metrics by hand",
+]
+
+[[wp]]
+id = "WP-22"
+title = "Guard hook: per-project text-match pattern (pilot finding 6, via ACR-005)"
+stage = 3
+needs = ["G2"]
+owns = ["blueprint/changes/"]   # the code change in melam/guard/ and tests/guard/ lands on the acr/ACR-005 branch (frozen, like ACR-004)
+size = "S"
+risk = "high"
+lane = "main"
+component = "C03"
+contracts = ["K5", "K8"]
+ac = [
+  "The Bash hook matches frozen paths only inside the project it guards, not any command that mentions the text",
+  "Extends ACR-004's per-project guard file; a project with its own file is guarded by that file alone",
+  "ACR-005 is written and merged by Roshan, and the baseline lock is bumped",
+]
+
+[[wp]]
+id = "WP-23"
+title = "Method text: live-gate rule and the Adopt guidance lines (pilot findings 11, 3, 9, 10)"
+stage = 3
+needs = ["G2"]
+owns = ["docs/method.md"]
+size = "S"
+risk = "low"
+lane = "subagent"
+ac = [
+  "method.md says an agent may run a live gate's lab only on Roshan's explicit go in the same session, the evidence names who ran it, and fabricated output is always refused",
+  "method.md separates the docs-only metric into overhead and construction phases for Adopt mode",
+  "method.md says to skip co-change clustering below about 200 commits, and to start interface contracts looser in Adopt mode",
+]
+
+[[wp]]
+id = "WP-24"
+title = "In-flight check before a lane is assigned (pilot finding 5)"
+stage = 3
+needs = ["G2"]
+owns = ["melam/lanes/inflight.py", "tests/lanes/test_inflight.py"]
+size = "S"
+risk = "low"
+lane = "session"
+component = "C06"
+contracts = ["K6"]
+ac = [
+  "Before a lane brief is made, a check reads the target repo's branches and open PRs for the same ticket or WP id and refuses with one line if it finds one",
+  "The check works with no network (git only) and with gh when present, and never prints a token",
+  "A test reproduces the Thalam THL-35 collision: an owner branch and a lane for the same ticket",
+]
+
+[[wp]]
+id = "WP-25"
+title = "Retro opt-out for hand-maintained generated files (pilot finding 7)"
+stage = 3
+needs = ["G2"]
+owns = ["melam/retro/", "tests/retro/"]
+size = "S"
+risk = "low"
+lane = "subagent"
+component = "C04"
+contracts = ["K5"]
+ac = [
+  "A [retro] generated_files list in melam.toml names files melam retro does not count as hand edits",
+  "Adding the key to K5 goes through an ACR if K5 lists its keys exhaustively; otherwise it is documented only",
+  "The Thalam pilot's ROADMAP.md is no longer reported as a hand edit",
+]
+
+[[wp]]
+id = "WP-26"
+title = "Plan engine warns when the plan cannot keep two lanes busy (pilot finding 4)"
+stage = 3
+needs = ["G2"]
+owns = ["melam/plan/", "tests/plan/"]
+size = "S"
+risk = "low"
+lane = "subagent"
+component = "C02"
+contracts = ["K1", "K7"]
+ac = [
+  "melam plan prints one warning line when the average number of runnable lanes per wave is below 2",
+  "The warning names the serial path, and the exit code is unchanged",
+  "A test uses the Thalam delta plan's serial critical path",
+]

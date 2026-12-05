@@ -328,3 +328,32 @@ def test_engine_render_runs_on_the_real_plan_engine(tmp_path: Path) -> None:
     shutil.copy(here / "melam.toml", tmp_path / "melam.toml")
     text = roadmap.engine_render(tmp_path)
     assert text.startswith("# ") and "WP-10" in text
+
+
+def test_deactivated_confluence_is_skipped_and_jira_goes_ahead(
+    repo: Path, fake: FakeAtlassian, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake.confluence_down = "suspended"
+    assert run("--apply", "--create-project") == 0
+    out = capsys.readouterr().out
+    assert "Confluence: skipped (the site's Confluence is deactivated" in out
+    assert "Confluence space" not in out
+    assert len(fake.issues) == 7
+    assert not [p for _, p in fake.writes() if p.startswith("/wiki/")]
+
+
+def test_deactivated_confluence_dry_run_is_clean(
+    repo: Path, fake: FakeAtlassian, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake.confluence_down = "suspended"
+    assert run() == 0
+    assert "Confluence: skipped" in capsys.readouterr().out
+    assert fake.writes() == []
+
+
+def test_any_other_confluence_503_still_fails(
+    repo: Path, fake: FakeAtlassian, run: Run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake.confluence_down = "other"
+    assert run() == 1
+    assert "Looking up the Confluence space: HTTP 503" in capsys.readouterr().err

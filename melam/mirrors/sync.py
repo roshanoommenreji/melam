@@ -163,36 +163,43 @@ def _sync(
         )
 
     # 3. Confluence
-    key = cfg.confluence_space
-    space = confluence.find_space(client, key)
-    if space is None and apply and args.create_space:
-        space = confluence.create_space(client, key, cfg.project_name)
-        tally.created += 1
-        out(f"Confluence space {key}: created")
-    elif space is None and args.create_space:
-        out(f"Confluence space {key}: missing (would be created: add --apply)")
-        tally.pending += 1
-    elif space is None:
-        out(f"Confluence space {key}: missing (run with --create-space --apply)")
-    else:
-        out(f"Confluence space {key}: exists")
-    page_state = repo / ".melam" / "confluence-map.json"
-    ops = confluence.plan_pages(client, space, pages, state.load(page_state))
-    out(_page_line(ops))
-    if not apply and (space is not None or args.create_space):
-        tally.pending += sum(1 for o in ops if o.action in ("create", "update"))
-    if apply and space is not None:
-        c, u = confluence.apply_pages(client, space, ops, page_state, out)
-        tally.created, tally.updated = tally.created + c, tally.updated + u
-    if approved is not None and space is not None:
-        owner = confluence.owner_account(client)
-        rops = confluence.plan_restrictions(client, ops, owner)
-        todo = sum(1 for r in rops if r.action == "set")
-        out(f"restrictions: {todo} to set (edit by the owner only), {len(rops) - todo} unchanged")
-        if apply:
-            tally.restricted += confluence.apply_restrictions(client, rops, owner, out)
+    try:
+        key = cfg.confluence_space
+        space = confluence.find_space(client, key)
+        if space is None and apply and args.create_space:
+            space = confluence.create_space(client, key, cfg.project_name)
+            tally.created += 1
+            out(f"Confluence space {key}: created")
+        elif space is None and args.create_space:
+            out(f"Confluence space {key}: missing (would be created: add --apply)")
+            tally.pending += 1
+        elif space is None:
+            out(f"Confluence space {key}: missing (run with --create-space --apply)")
         else:
-            tally.pending += todo
+            out(f"Confluence space {key}: exists")
+        page_state = repo / ".melam" / "confluence-map.json"
+        ops = confluence.plan_pages(client, space, pages, state.load(page_state))
+        out(_page_line(ops))
+        if not apply and (space is not None or args.create_space):
+            tally.pending += sum(1 for o in ops if o.action in ("create", "update"))
+        if apply and space is not None:
+            c, u = confluence.apply_pages(client, space, ops, page_state, out)
+            tally.created, tally.updated = tally.created + c, tally.updated + u
+        if approved is not None and space is not None:
+            owner = confluence.owner_account(client)
+            rops = confluence.plan_restrictions(client, ops, owner)
+            todo = sum(1 for r in rops if r.action == "set")
+            out(
+                f"restrictions: {todo} to set (edit by the owner only), "
+                f"{len(rops) - todo} unchanged"
+            )
+            if apply:
+                tally.restricted += confluence.apply_restrictions(client, rops, owner, out)
+            else:
+                tally.pending += todo
+
+    except confluence.ConfluenceDeactivated as exc:
+        out(f"Confluence: skipped ({exc}); Jira and ROADMAP are unaffected")
 
     if apply:
         total = tally.created + tally.updated + tally.moved + tally.restricted

@@ -52,6 +52,13 @@ findings.
 Adopt is done by hand first (the pilot project's Phase 1). It is automated (`melam adopt`) only if
 the pilot shows it is worth it.
 
+Adopt guidance:
+- Skip co-change clustering below about 200 commits. There is too little history to trust it.
+- Start interface contracts looser. Tighten them only after the first full implementation is stable.
+- Frozen files of an Adopt project change only on that project's `acr/` branch. A script written
+  to write frozen paths is not an allowed work-around, because the guard hook cannot see its
+  writes.
+
 ## The blueprint
 
 ```
@@ -139,6 +146,10 @@ request review on anything risky.
 
 After each merge the other open lane PRs are rebased.
 
+**Live-gate rule.** An agent may run a live gate's lab only on Roshan's explicit go, given in the
+same session as the run. The evidence names who ran it. Fabricated or unrun output is always
+refused.
+
 ## Architecture changes (ACR)
 
 1. A lane tries to edit a frozen file. The baseline guard blocks it and says how to file an ACR.
@@ -216,6 +227,10 @@ project instead of reconstructing it. Pilot targets, from the Kaval retrospectiv
 | Baseline changes without an ACR | 0 |
 | Lanes busy, on average, during Construction | ≥ 2 |
 | Median time for one merge decision (the gap between consecutive merges in one sitting) | ≤ 2 min |
+
+In Adopt mode the docs-only metric splits into two phases. The overhead phase is the setup work
+(discovery, the drift report, characterisation tests). The construction phase is the build waves.
+Measure and report them separately.
 
 ## Worked example: one ACR end to end
 

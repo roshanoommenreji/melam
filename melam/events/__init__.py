@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from .fold import DONE_STATES, IdState, fold, state_map
 from .log import ReadResult, append_event, read_events
-from .model import Event, EventError, LockTimeout, make_event, validate_event
+from .model import Event, EventError, LockTimeout, make_event, repo_of, tag_repo, validate_event
 from .status import format_status
 
 __all__ = [
@@ -22,6 +22,8 @@ __all__ = [
     "format_status",
     "make_event",
     "read_events",
+    "repo_of",
     "state_map",
+    "tag_repo",
     "validate_event",
 ]

@@ -157,3 +157,4 @@ class Settings:
     confluence_space: str = ""
     artifact_url_file: str = ""
     guard_files: tuple[str, ...] | None = None  # [guard].files; None = the built-in default
+    retro_generated_files: tuple[str, ...] = ()  # [retro].generated_files: not hand edits

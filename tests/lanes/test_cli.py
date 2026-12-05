@@ -204,3 +204,16 @@ def test_python_dash_m_entry_routes_every_command(
     err = capsys.readouterr().err
     assert "Traceback" not in err
     assert lanes_main(["brief"]) == 2  # --wp is required here
+
+
+def test_brief_refuses_when_the_wp_is_already_in_flight(
+    project: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from melam.lanes import inflight
+
+    (project / ".git").mkdir()
+    monkeypatch.setattr(inflight, "_branches", lambda repo: ["main", "wp/WP-14-someone-else"])
+    monkeypatch.setattr(inflight, "_prs", lambda repo: [])
+    assert cli.run_brief(ns(project, command="brief", wp="WP-14")) == 1
+    err = capsys.readouterr().err
+    assert err.count(chr(10)) == 1 and "WP-14 is already in flight" in err

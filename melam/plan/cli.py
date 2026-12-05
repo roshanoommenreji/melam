@@ -13,6 +13,7 @@ from melam.blueprint.work import load_work
 from melam.render.text import RenderError
 
 from .model import Plan, PlanError
+from .parallelism import parallelism_warning
 from .plan import compute_plan, to_json
 from .roadmap import write_roadmap
 from .states import read_states
@@ -68,6 +69,9 @@ def run(args: argparse.Namespace) -> int:
             print(f"melam plan: {note}", file=sys.stderr)
     else:
         print(_summary(plan))
+        warning = parallelism_warning(plan, work)
+        if warning:
+            print(warning)
         for note in notes:
             print(note)
     return 0

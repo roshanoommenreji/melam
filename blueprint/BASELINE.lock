@@ -1,5 +1,5 @@
-version = "ARCH-1.4"
-created = "2026-11-29"
+version = "ARCH-1.5"
+created = "2026-12-05"
 
 [files]
 ".claude/settings.json" = "sha256:165ce626d632319349929d23f8d56aa0950f2de26d3138ce60059dd6bb20145c"
@@ -12,7 +12,7 @@ created = "2026-11-29"
 "blueprint/contracts/K2-plan-result.md" = "sha256:0d80a6c556b92605457e5dabddab60119524b78d82e50975da7c55da03535c44"
 "blueprint/contracts/K3-events.md" = "sha256:f33398755d49693f505108aea1a9b1dd3a5e0d2f9abd02db160a562ff00deac4"
 "blueprint/contracts/K4-lane-brief.md" = "sha256:f78f6a4e7b571393af5ec44270f02808270de09eb725ecfc52dd1fc8af32e6eb"
-"blueprint/contracts/K5-melam-toml.md" = "sha256:7450a037a01a347d47b3b6c3d2d0e7fab00b5b4c4e8c8a66f48899edfd706e9c"
+"blueprint/contracts/K5-melam-toml.md" = "sha256:ad7b40e963f9f01b8036050dce3433584766d4f48bed722cfa469008e858f70b"
 "blueprint/contracts/K6-cli.md" = "sha256:561b8b3b0aebafb4dc0d9ea56021227da32ec481bad413f61a66e803183c0cd1"
 "blueprint/contracts/K7-graph.md" = "sha256:fdfaefa0a747320388ff00fd455664c8c2ccecd73169fa766ded9de88f04f021"
 "blueprint/contracts/K8-acr-lock-guard.md" = "sha256:6219c591a02a2ce5c21495f045a8152df01ea4cd12a805c60666d2e689319e29"

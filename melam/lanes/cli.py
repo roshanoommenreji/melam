@@ -22,10 +22,11 @@ from melam.blueprint.work import load_work
 from melam.events import DONE_STATES, EventError, IdState, fold, read_events, validate_event
 from melam.plan import PlanError, compute_plan
 
-from . import gh
-from .brief import build_brief, write_brief
+from . import gh, inflight
+from .brief import branch_name, build_brief, write_brief
 from .card import build_card
 from .inbox import build_inbox, format_inbox
+from .inflight import InFlightError
 from .model import CardContext, GhError, LanesError, PrInfo
 from .order import merge_order
 from .report import parse_report, report_to_event
@@ -119,6 +120,11 @@ def _brief(args: argparse.Namespace) -> int:
     try:
         arch = load_architecture(world.root / "blueprint" / "architecture" / "architecture.toml")
     except BlueprintError as exc:
+        raise _Exit(exc.message, exc.code) from exc
+    try:
+        if (world.root / ".git").exists():  # a folder that is not a repo has nothing in flight
+            inflight.check(world.root, [wp.id], own_branch=branch_name(wp))
+    except InFlightError as exc:
         raise _Exit(exc.message, exc.code) from exc
     text = build_brief(wp, world.work, arch, world.root, "")
     path = write_brief(world.root, wp.id, text)

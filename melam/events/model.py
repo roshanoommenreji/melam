@@ -130,3 +130,20 @@ def event_from_obj(obj: Any) -> Event | None:
     if obj["event"] not in EVENT_NAMES:
         return None
     return Event(*(obj[k] for k in FIELDS))
+
+
+REPO_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$")
+_REPO_TAG = re.compile(r"^\[repo:([A-Za-z0-9][A-Za-z0-9._-]{0,39})\] ?")
+
+
+def tag_repo(note: str, repo: str) -> str:
+    """K3 has no repo field, so the repo rides in `note` as a leading `[repo:<name>] `."""
+    if not REPO_NAME.match(repo):
+        raise EventError(f"--repo {repo!r} must be a short name: letters, digits, . _ -")
+    return f"[repo:{repo}] {note}".rstrip()
+
+
+def repo_of(e: Event) -> str:
+    """The repo an event was recorded for, or "" when it has no tag."""
+    m = _REPO_TAG.match(e.note)
+    return m.group(1) if m else ""

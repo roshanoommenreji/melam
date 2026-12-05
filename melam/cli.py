@@ -97,9 +97,12 @@ def build_parser() -> argparse.ArgumentParser:
     event.add_argument("--by", default="coordinator")
     event.add_argument("--ref", default="")
     event.add_argument("--note", default="")
+    event.add_argument("--repo", default="", help="repo the event is about (kept in note)")
+    event.add_argument("--events-dir", default=None, help="the coordinator's .melam folder")
 
     status = sub.add_parser("status", help="the folded state of every WP, gate and ACR")
     status.add_argument("--json", action="store_true")
+    status.add_argument("--events-dir", default=None, help="the coordinator's .melam folder")
 
     brief = sub.add_parser("brief", help="resume brief; with --wp, that lane's brief (K4)")
     brief.add_argument("--wp", default=None, metavar="ID")
@@ -148,7 +151,11 @@ def _route(args: argparse.Namespace) -> Route:
         return Route("melam.blueprint.cli", "run", "WP-10")
     if c == "plan":
         return Route("melam.plan.cli", "run", "WP-10")
-    if c in ("event", "status"):
+    if c == "event" and args.id == "import":  # `melam event import <file> --repo X`
+        args.command, args.file = "import", args.event
+        if not args.repo:
+            raise MelamError("melam event import: --repo is required; try melam event --help", 2)
+    if c in ("event", "status", "import") or args.command == "import":
         return Route("melam.events.cli", "run", "WP-13")
     if c == "retro":
         return Route("melam.retro.cli", "run", "WP-13")

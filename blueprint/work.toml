@@ -329,7 +329,7 @@ kind = "checkpoint"
 needs = ["WP-20"]
 
 # ═══ Stage 3: picked at G2 on 2026-12-05 from the WP-20 pilot (docs/pilot/phase-1.md) ═══════════
-# Source: vault inbox "Melam Stage 3 shortlist". Findings 1+2, 6, 11, 5 first; 7 and 4 in the same
+# Source: vault inbox "Melam Stage 3 shortlist". Findings 1+2, 11, 5 first (6 dropped: not reproduced); 7 and 4 in the same
 # sitting. Two calls of 2026-12-05: cross-repo events get a flag, not a K3 change; a live gate
 # needs Roshan's explicit go each time.
 
@@ -351,25 +351,8 @@ ac = [
 ]
 
 [[wp]]
-id = "WP-22"
-title = "Guard hook: per-project text-match pattern (pilot finding 6, via ACR-005)"
-stage = 3
-needs = ["G2"]
-owns = ["blueprint/changes/"]   # the code change in melam/guard/ and tests/guard/ lands on the acr/ACR-005 branch (frozen, like ACR-004)
-size = "S"
-risk = "high"
-lane = "main"
-component = "C03"
-contracts = ["K5", "K8"]
-ac = [
-  "The Bash hook matches frozen paths only inside the project it guards, not any command that mentions the text",
-  "Extends ACR-004's per-project guard file; a project with its own file is guarded by that file alone",
-  "ACR-005 is written and merged by Roshan, and the baseline lock is bumped",
-]
-
-[[wp]]
 id = "WP-23"
-title = "Method text: live-gate rule and the Adopt guidance lines (pilot findings 11, 3, 9, 10)"
+title = "Method text: live-gate rule, frozen-file rule and the Adopt guidance lines (pilot findings 11, 6, 3, 9, 10)"
 stage = 3
 needs = ["G2"]
 owns = ["docs/method.md"]
@@ -380,6 +363,7 @@ ac = [
   "method.md says an agent may run a live gate's lab only on Roshan's explicit go in the same session, the evidence names who ran it, and fabricated output is always refused",
   "method.md separates the docs-only metric into overhead and construction phases for Adopt mode",
   "method.md says to skip co-change clustering below about 200 commits, and to start interface contracts looser in Adopt mode",
+  "method.md says frozen files of an Adopt project change only on that project's acr/ branch, and that a script written to write frozen paths is not an allowed work-around: the hook cannot see its writes (pilot finding 6)",
 ]
 
 [[wp]]

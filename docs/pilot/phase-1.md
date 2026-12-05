@@ -141,11 +141,13 @@ discussion; Roshan picks which ones (if any) to address in Stage 3.
    Mitigation: an `in-flight branch check` before assigning a task to a lane, reading the target
    repo's branch list for any branch referencing the same ticket.
 
-6. **The Bash guard hook false-positives across repos.**  
-   The PreToolUse hook matches the string `blueprint/architecture` anywhere in a Bash command. This
-   blocks commands that mention those paths in worktrees of other repos. Work-around used: Python
-   scripts in the scratchpad. A per-project guard configuration (which ACR-004 added for the
-   enforcement-file list) should also cover the hook's text-match pattern.
+6. **The Bash guard hook blocked a lane, and the work-around skipped the guard.**
+   Not reproduced as a text-match false positive: on 2026-12-05 fifteen command shapes (mentions in
+   `grep`, `cat`, commit messages, heredocs, and writes into another repo from either folder) were
+   all allowed, except real writes under a repo's own frozen `blueprint/architecture/`. The pilot
+   repo has its own lock, so a lane working there on a `wp/` branch was correctly blocked. The
+   work-around, Python scripts in the scratchpad, wrote frozen paths where the hook cannot see them.
+   The fix is a method rule (WP-23), not a guard change. WP-22 and ACR-005 were dropped.
 
 7. **`melam retro` treats all ROADMAP.md edits as hand edits to a generated file.**  
    In Adopt mode, ROADMAP.md may be hand-maintained because the plan engine is not installed in the

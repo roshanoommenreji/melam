@@ -8,18 +8,18 @@
 
 | Wave | Items | Est. hours |
 |---|---|---|
-| 1 | WP-00 (M, todo), WP-01 (L, todo) | 5 |
-| 2 | WP-02 (M, todo) | 3 |
-| 3 | WP-03 (M, todo), WP-04 (M, todo), WP-05 (L, todo), WP-09 (L, todo) | 5 |
-| 4 | WP-06 (M, todo) | 3 |
-| 5 | WP-08 (M, todo) | 3 |
-| 6 | G1 (gate, todo) | 0 |
-| 7 | WP-07 (S, todo), WP-10 (L, todo), WP-11 (M, todo), WP-12 (M, todo), WP-13 (M, todo) | 4 |
-| 8 | WP-14 (L, todo), WP-15 (S, todo) | 4 |
-| 9 | WP-20 (L, todo) | 6 |
-| 10 | G2 (gate, todo) | 0 |
-| 11 | WP-21 (M, todo), WP-23 (S, todo), WP-24 (S, todo), WP-25 (S, todo), WP-26 (S, todo) | 2 |
-| 12 | WP-27 (S, todo) | 1 |
+| 1 | WP-00 (M, done), WP-01 (L, done) | 5 |
+| 2 | WP-02 (M, done) | 3 |
+| 3 | WP-03 (M, done), WP-04 (M, done), WP-05 (L, done), WP-09 (L, done) | 5 |
+| 4 | WP-06 (M, done) | 3 |
+| 5 | WP-08 (M, done) | 3 |
+| 6 | G1 (gate, passed) | 0 |
+| 7 | WP-07 (S, blocked), WP-10 (L, merged), WP-11 (M, merged), WP-12 (M, merged), WP-13 (M, merged) | 4 |
+| 8 | WP-14 (L, merged), WP-15 (S, merged) | 4 |
+| 9 | WP-20 (L, merged) | 6 |
+| 10 | G2 (gate, passed) | 0 |
+| 11 | WP-21 (M, merged), WP-23 (S, merged), WP-24 (S, merged), WP-25 (S, merged), WP-26 (S, merged) | 2 |
+| 12 | WP-27 (S, merged) | 1 |
 
 ## Critical path
 
@@ -45,7 +45,7 @@ WP-01 -> WP-02 -> WP-03 -> WP-06 -> WP-08 -> G1 -> WP-10 -> WP-14 -> WP-20 -> G2
 
 ## Ready now
 
-WP-00, WP-01
+none
 
 ## ETA
 
